@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AlgoraX · Demo websites</title>
-<meta name="description" content="Interactive demo websites by AlgoraX for law firms, legal tech, HVAC and events. All companies shown are fictional.">
+<meta name="description" content="Interactive demo websites by AlgoraX for law firms, legal tech, HVAC, events, dental clinics and property. All companies shown are fictional.">
 <meta name="theme-color" content="#1d2150">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
@@ -35,6 +35,10 @@ h1{font-size:clamp(46px,7.5vw,112px);line-height:.95;letter-spacing:-.035em;font
 .hvac .sw::after{content:'';position:absolute;right:26px;top:22px;width:84px;height:84px;border-radius:50%;border:6px solid #b8733f;box-shadow:inset 0 0 0 14px #1b2935,inset 0 0 0 22px #f39a2b}
 .ev .sw{background:#2a1830;color:#efe6d6}
 .ev .sw::after{content:'';position:absolute;right:34px;top:26px;width:40px;height:54px;border-radius:40% 40% 46% 46%;background:radial-gradient(60% 55% at 50% 45%,#ffe2a6,#f0b44c 55%,#b4672a);box-shadow:0 0 50px #f0b44c88}
+.dent .sw{background:#0f3b3a;color:#fdfaf4}
+.dent .sw::after{content:'';position:absolute;right:30px;top:24px;width:54px;height:62px;border-radius:22px 22px 18px 18px;background:#fdfaf4;box-shadow:0 0 0 8px #f2b8ae}
+.prop .sw{background:linear-gradient(#9cc3d6,#b9d3df);color:#1e2a33}
+.prop .sw::after{content:'';position:absolute;right:30px;top:22px;width:70px;height:96px;background:repeating-linear-gradient(#e6dfd2 0 8px,#f6d690 8px 20px);border:4px solid #3b3328}
 footer{border-top:1px solid #ffffff1a;padding:26px 0 40px;color:var(--ink-2);font-size:14.5px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 @media (max-width:760px){.list{grid-template-columns:1fr}.sw{height:140px}}
 @media (prefers-reduced-motion:reduce){.demo{transition:none}}
@@ -50,6 +54,8 @@ footer{border-top:1px solid #ffffff1a;padding:26px 0 40px;color:var(--ink-2);fon
     <a class="demo arb" href="tribunal/"><div class="sw"><b>Tribunal</b></div><div class="t"><small>Arbitration and legal tech</small><p>Scattered case documents sort themselves by type and date, then become a hearing bundle. A sample case workspace to click through.</p><span class="go">Open the demo</span></div></a>
     <a class="demo hvac" href="frostline/"><div class="sw"><b>Frostline</b></div><div class="t"><small>HVAC and home services</small><p>An AI receptionist answers a 2 a.m. no-heat call, books a technician and texts the customer. Press play to hear it.</p><span class="go">Open the demo</span></div></a>
     <a class="demo ev" href="lanternhouse/"><div class="sw"><b>Lanternhouse</b></div><div class="t"><small>Events</small><p>Scroll through an event day and watch guests move around the venue, then issue yourself a demo pass.</p><span class="go">Open the demo</span></div></a>
+    <a class="demo dent" href="brightside/"><div class="sw"><b>Brightside Dental</b></div><div class="t"><small>Dental clinic</small><p>Tap the tooth that hurts to see the likely treatment, time and price, then pick a free slot.</p><span class="go">Open the demo</span></div></a>
+    <a class="demo prop" href="halden-yard/"><div class="sw"><b>Halden Yard</b></div><div class="t"><small>Property development</small><p>Choose a flat on the building's facade and drag the clock to see when the sun reaches each room.</p><span class="go">Open the demo</span></div></a>
   </div>
   <footer><span>All companies on these pages are fictional. Built by AlgoraX.</span><a href="https://algorax.onrender.com">algorax.onrender.com</a></footer>
 </div>

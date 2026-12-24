@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brightside Dental · Show us where it hurts</title>
+<meta name="description" content="A dental clinic site where patients tap the tooth that hurts, see the likely treatment and book a time. A fictional demo by AlgoraX.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0f3b3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%230f3b3a'/%3E%3Cpath d='M20 18c5-4 9 0 12 0s7-4 12 0c4 4 2 12 0 18-1 6-2 14-5 14s-3-10-7-10-4 10-7 10-4-8-5-14c-2-6-4-14 0-18z' fill='%23fdfaf4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,SOFT,wght@9..144,0..100,400..700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pine:#0f3b3a;--pine-2:#175452;--mint:#bfe6d6;--mint-2:#e4f4ec;--enamel:#fdfaf4;--gum:#f2b8ae;--gum-2:#e58c7f;--ink:#12302f;--ink-2:#4f6664;--amber:#f2b441;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 17px/1.6 Figtree,system-ui,sans-serif;background:var(--enamel);color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-variation-settings:'SOFT' 100;font-weight:600;line-height:1;letter-spacing:-.02em;text-wrap:balance}
+a{color:inherit}button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:8px}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+.bar{position:fixed;inset:0 0 auto;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(18px,4vw,44px);transition:background .3s}
+.bar.solid{background:#fdfaf4ee;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 0 #12302f14}
+.brand{display:flex;align-items:center;gap:10px;font:600 21px Fraunces;text-decoration:none}
+.brand svg{width:32px;height:32px}
+.bar .r{display:flex;align-items:center;gap:14px}
+.demo{font-size:12.5px;color:var(--ink-2)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--pine);color:var(--enamel);font-weight:600;text-decoration:none;padding:12px 20px;border-radius:999px;border:0;font-size:15px}
+.btn.light{background:var(--mint);color:var(--pine)}
+
+.hero{min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,560px);gap:clamp(20px,4vw,64px);align-items:center;padding:100px clamp(20px,5vw,72px) 50px}
+.hero h1{font-size:clamp(48px,7vw,108px)}
+.hero .lede{max-width:40ch;margin-top:20px;color:var(--ink-2);font-size:clamp(17px,1.4vw,20px)}
+.hero .hint{margin-top:22px;font-size:14px;color:var(--ink-2);display:flex;gap:8px;align-items:center}
+.hint i{width:10px;height:10px;border-radius:50%;background:var(--gum-2);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.6);opacity:.4}}
+.mouth{position:relative;background:var(--pine);border-radius:36px;padding:clamp(16px,2.4vw,28px);box-shadow:0 50px 80px -50px #0f3b3a}
+.mouth svg{width:100%;height:auto;display:block;overflow:visible}
+.mouth .gum{fill:none;opacity:.92}
+.tooth{cursor:pointer;transition:transform .35s var(--ease)}
+.tooth path{fill:var(--enamel);stroke:#0f3b3a;stroke-width:1.5;transition:fill .3s}
+.tooth:hover path,.tooth:focus-visible path{fill:#fff3d6}
+.tooth.on path{fill:var(--amber)}
+.tooth.on{transform:translateY(var(--lift))}
+.tooth text{font:600 9px Figtree;fill:#0f3b3a;opacity:.5;pointer-events:none}
+.mouth .lab{position:absolute;left:24px;right:24px;display:flex;justify-content:space-between;font-size:12.5px;color:var(--mint)}
+.mouth .lab.t{top:10px}.mouth .lab.b{bottom:10px}
+.panel{background:var(--enamel);border-radius:22px;padding:18px 20px;margin-top:14px;min-height:150px}
+.panel h3{font-size:24px}
+.panel .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.panel .meta span{background:var(--mint-2);border-radius:99px;padding:4px 12px;font-size:14px}
+.panel p{color:var(--ink-2);margin-top:8px;font-size:15.5px}
+.panel .acts{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:1.5px solid #12302f2a;background:transparent;border-radius:999px;padding:7px 14px;font-size:14.5px;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--pine);color:var(--enamel);border-color:var(--pine)}
+
+.book{background:var(--pine);color:var(--enamel);padding:clamp(80px,10vw,130px) 0}
+.book h2{font-size:clamp(40px,5.6vw,84px);max-width:13ch}
+.book .sub{color:var(--mint);margin-top:14px;max-width:50ch}
+.bgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;margin-top:40px;align-items:start}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.day{background:var(--pine-2);border:1.5px solid transparent;border-radius:16px;padding:12px 8px;text-align:center;color:var(--enamel)}
+.day b{display:block;font:600 26px Fraunces}
+.day small{color:var(--mint);font-size:13px}
+.day[aria-pressed=true]{border-color:var(--amber)}
+.times{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.time{background:transparent;border:1.5px solid #bfe6d655;border-radius:12px;padding:10px 6px;color:var(--enamel);font-size:15px}
+.time:disabled{opacity:.3;text-decoration:line-through;cursor:not-allowed}
+.time[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:var(--pine);font-weight:700}
+.card{background:var(--enamel);color:var(--ink);border-radius:22px;padding:22px}
+.card h3{font-size:26px}
+.card dl{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin-top:14px;font-size:15.5px}
+.card dt{color:var(--ink-2)}
+.card dd{font-weight:600}
+.card .btn{width:100%;justify-content:center;margin-top:16px}
+.card .ok{display:none;margin-top:14px;background:var(--mint-2);border-radius:14px;padding:12px 14px;font-size:15px}
+.card.done .ok{display:block}
+.more{padding:clamp(80px,10vw,120px) 0}
+.more h2{font-size:clamp(36px,4.6vw,66px);max-width:16ch}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:40px;border-top:2px solid var(--pine)}
+.cols article{padding:22px 22px 0 0}.cols article+article{padding-left:22px;border-left:1px solid #12302f1f}
+.cols h3{font-size:23px}.cols p{color:var(--ink-2);margin-top:8px;font-size:16px}
+.cta{background:var(--mint-2);padding:clamp(70px,9vw,110px) 0}
+.cta h2{font-size:clamp(38px,5.4vw,80px);max-width:13ch}
+.cta p{margin-top:14px;color:var(--ink-2);max-width:52ch}
+.cta .btn{margin-top:24px}
+footer{padding:26px 0 40px;font-size:13.5px;color:var(--ink-2)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+@media (max-width:900px){
+  .demo{display:none}
+  .hero{grid-template-columns:1fr;padding-top:88px}
+  .bgrid{grid-template-columns:1fr}
+  .cols{grid-template-columns:1fr}.cols article+article{padding-left:0;border-left:0;border-top:1px solid #12302f1f}
+  .times{grid-template-columns:repeat(3,1fr)}
+  .day b{font-size:21px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="bar"><a class="brand" href="#top" aria-label="Brightside Dental, home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="20" fill="#0f3b3a"/><path d="M20 18c5-4 9 0 12 0s7-4 12 0c4 4 2 12 0 18-1 6-2 14-5 14s-3-10-7-10-4 10-7 10-4-8-5-14c-2-6-4-14 0-18z" fill="#fdfaf4"/></svg>Brightside</a>
+<div class="r"><span class="demo">Fictional clinic · demo by <a href="https://algorax.onrender.com" target="_blank" rel="noopener">AlgoraX</a></span><a class="btn" href="#book">Book a visit</a></div></header>
+<main id="top">
+<section class="hero">
+  <div>
+    <h1>Show us where it hurts.</h1>
+    <p class="lede">Tap the tooth that's bothering you. We'll tell you what it probably is, how long the visit takes and roughly what it costs, before you pick a time.</p>
+    <p class="hint"><i></i>Tap any tooth on the chart</p>
+    <div class="chips" role="group" aria-label="Or pick a reason">
+      <button class="chip" data-r="pain" aria-pressed="false">Toothache</button><button class="chip" data-r="chip" aria-pressed="false">Chipped tooth</button>
+      <button class="chip" data-r="clean" aria-pressed="false">Check-up and clean</button><button class="chip" data-r="white" aria-pressed="false">Whitening</button>
+    </div>
+  </div>
+  <div>
+    <div class="mouth"><span class="lab t"><span>Upper right</span><span>Upper left</span></span><svg id="arch" viewBox="0 0 520 430" role="group" aria-label="Tooth chart"></svg><span class="lab b"><span>Lower right</span><span>Lower left</span></span></div>
+    <div class="panel" id="panel" aria-live="polite"><h3>Pick a tooth</h3><p>Front teeth, back teeth, top or bottom. Each one shows what usually causes trouble there.</p></div>
+  </div>
+</section>
+
+<section class="book" id="book"><div class="wrap">
+  <h2>Pick a time that suits you.</h2>
+  <p class="sub">Live availability from the clinic calendar. You get a text the day before, and you can move the visit with one tap.</p>
+  <div class="bgrid">
+    <div><div class="days" id="days" role="group" aria-label="Day"></div><div class="times" id="times" role="group" aria-label="Time"></div></div>
+    <article class="card" id="card"><h3>Your visit</h3>
+      <dl><dt>For</dt><dd id="c-for">Check-up and clean</dd><dt>When</dt><dd id="c-when">Pick a day and time</dd><dt>Takes</dt><dd id="c-len">45 minutes</dd><dt>Example price</dt><dd id="c-price">£65</dd><dt>Dentist</dt><dd id="c-doc">Dr. Amara Osei</dd></dl>
+      <button class="btn" id="confirm" disabled>Confirm demo booking</button>
+      <p class="ok" id="ok">Booked (demo). On the real site you'd get a confirmation text and a calendar invite. Nothing was sent.</p>
+    </article>
+  </div>
+</div></section>
+
+<section class="more wrap">
+  <h2>The front desk work, done by the website.</h2>
+  <div class="cols">
+    <article><h3>Online booking</h3><p>Synced with your practice software. Fewer phone calls, no double bookings, reminders that cut no-shows.</p></article>
+    <article><h3>AI receptionist</h3><p>Answers calls and chat after hours, books emergencies into reserved slots and texts the patient.</p></article>
+    <article><h3>Recall and reviews</h3><p>Six-month check-up reminders go out on their own, and happy patients are asked for a review.</p></article>
+  </div>
+</section>
+<section class="cta"><div class="wrap"><h2>Want this for your practice?</h2><p>Brightside Dental is fictional; prices and dentists are examples. AlgoraX builds booking websites, AI receptionists and patient reminder systems for clinics.</p><a class="btn" href="https://algorax.onrender.com/#contact" target="_blank" rel="noopener">Talk to AlgoraX</a></div></section>
+</main>
+<footer><div class="wrap"><span>Brightside Dental is a fictional clinic. A design demo by <a href="https://algorax.onrender.com" target="_blank" rel="noopener">AlgoraX</a>.</span><span>Not medical advice. Prices are examples.</span></div></footer>
+<script>
+const $ = (s) => document.querySelector(s);
+const bar = $('.bar'); const solid = () => bar.classList.toggle('solid', scrollY > 30); addEventListener('scroll', solid, { passive: true }); solid();
+/* treatments (examples) */
+const T = {
+  molar: { t: 'Back tooth pain', why: 'Back teeth do the chewing, so decay and cracked fillings show up here first.', fix: 'Exam, X-ray, then a filling or a crown', len: 45, price: '£95–£180' },
+  premolar: { t: 'Sensitive or sore premolar', why: 'Often a small cavity or gum recession. Cold drinks give it away.', fix: 'Exam and a small filling', len: 30, price: '£85–£140' },
+  canine: { t: 'Sore canine', why: 'Usually grinding or gum trouble, since these teeth take sideways load.', fix: 'Exam, a bite check, maybe a night guard', len: 30, price: '£65–£250' },
+  incisor: { t: 'Front tooth problem', why: 'Chips and knocks are most common at the front, and they show when you smile.', fix: 'Bonding to rebuild the edge', len: 45, price: '£120–£220' },
+  pain: { t: 'Toothache', why: 'We keep same-day slots for pain. Tell us which side when you arrive.', fix: 'Emergency exam and relief', len: 30, price: '£75' },
+  chip: { t: 'Chipped tooth', why: 'Small chips can be rebuilt in one visit with tooth-coloured filling.', fix: 'Bonding', len: 45, price: '£120–£220' },
+  clean: { t: 'Check-up and clean', why: 'A full exam, a scale and polish, and X-rays if they are due.', fix: 'Exam, clean and polish', len: 45, price: '£65' },
+  white: { t: 'Whitening', why: 'A short consultation first to check your teeth and gums are healthy.', fix: 'Consultation, then home trays', len: 30, price: '£295 course' },
+};
+const kindOf = (i) => { const k = i % 8; return k < 2 ? 'incisor' : k === 2 ? 'canine' : k < 5 ? 'premolar' : 'molar'; };
+/* build the arch: 16 upper, 16 lower, along two ellipses */
+const svg = $('#arch'), NS = 'http://www.w3.org/2000/svg';
+const RX = 212, RY = 150, CX = 260, UY = 208, LY = 222;
+svg.insertAdjacentHTML('beforeend', `<path class="gum" fill="none" stroke="#f2b8ae" stroke-width="50" stroke-linecap="round" d="M${CX - RX} ${UY} A${RX} ${RY} 0 0 1 ${CX + RX} ${UY}"/><path class="gum" fill="none" stroke="#f2b8ae" stroke-width="50" stroke-linecap="round" d="M${CX - RX} ${LY} A${RX} ${RY} 0 0 0 ${CX + RX} ${LY}"/>`);
+let current = null;
+const toothPath = (w, h) => `M${-w / 2} ${-h / 2 + 6} Q${-w / 2} ${-h / 2} ${-w / 2 + 6} ${-h / 2} L${w / 2 - 6} ${-h / 2} Q${w / 2} ${-h / 2} ${w / 2} ${-h / 2 + 6} L${w / 2 - 2} ${h / 2 - 6} Q${w / 2 - 4} ${h / 2} ${w / 4} ${h / 2} L${-w / 4} ${h / 2} Q${-w / 2 + 4} ${h / 2} ${-w / 2 + 2} ${h / 2 - 6}Z`;
+/* a quarter ellipse from the front (t = 0) to the side (t = 90deg), sampled so teeth sit at equal distances along it */
+const samples = []; let acc = 0, px = 0, py = -RY;
+for (let k = 0; k <= 400; k++) { const t = k / 400 * Math.PI / 2, x = RX * Math.sin(t), y = -RY * Math.cos(t); acc += Math.hypot(x - px, y - py); px = x; py = y; samples.push({ t, x, y, s: acc }); }
+const W = { incisor: 25, canine: 25, premolar: 29, molar: 36 }, H = { incisor: 34, canine: 37, premolar: 31, molar: 33 };
+const kinds = Array.from({ length: 8 }, (_, i) => kindOf(i)); const total = kinds.reduce((a2, k) => a2 + W[k], 0); const gap = (acc - total) / 8;
+const centres = []; let run = gap / 2; for (const k of kinds) { centres.push(run + W[k] / 2); run += W[k] + gap; }
+const at = (len) => samples.find((q) => q.s >= len) ?? samples[samples.length - 1];
+for (let row = 0; row < 2; row++) for (let i = 0; i < 16; i++) {
+  const side = i < 8 ? -1 : 1, idx = i < 8 ? 7 - i : i - 8, kind = kinds[idx], q = at(centres[idx]);
+  const cx = CX + side * q.x, cy = row ? LY - q.y : UY + q.y;
+  const rot = side * (q.t * 180 / Math.PI) * (row ? -1 : 1);
+  const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'tooth'); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button');
+  g.setAttribute('aria-label', `${row ? 'Lower' : 'Upper'} ${side < 0 ? 'right' : 'left'} ${kind}`);
+  g.style.setProperty('--lift', row ? '6px' : '-6px');
+  g.innerHTML = `<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot.toFixed(1)})${row ? ' scale(1,-1)' : ''}"><path d="${toothPath(W[kind], H[kind])}"/></g>`;
+  g.dataset.k = kind; svg.append(g);
+  const pick = () => { current?.classList.remove('on'); g.classList.add('on'); current = g; show(kind, g.getAttribute('aria-label')); };
+  g.addEventListener('click', pick); g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+}
+let chosen = 'clean';
+function show(k, where) {
+  const t = T[k]; chosen = k;
+  $('#panel').innerHTML = `<h3>${t.t}</h3>${where ? `<p style="margin-top:4px">${where}</p>` : ''}<div class="meta"><span>${t.fix}</span><span>${t.len} min</span><span>about ${t.price}</span></div><p>${t.why}</p><div class="acts"><a class="btn" href="#book">Book this visit</a></div>`;
+  $('#c-for').textContent = t.t; $('#c-len').textContent = `${t.len} minutes`; $('#c-price').textContent = t.price;
+  document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.r === k)));
+}
+document.querySelectorAll('.chip').forEach((c) => c.onclick = () => { current?.classList.remove('on'); current = null; show(c.dataset.r); });
+/* a gentle hint: light up one molar once */
+setTimeout(() => { const g = [...svg.querySelectorAll('.tooth')][12]; if (g && !current) { g.classList.add('on'); setTimeout(() => !current && g.classList.remove('on'), 1400); } }, 900);
+/* booking: next 5 weekdays, fixed busy pattern */
+const days = $('#days'), times = $('#times'), SL = ['08:30', '09:15', '10:00', '11:30', '13:00', '14:15', '15:30', '16:45'];
+const docs = ['Dr. Amara Osei', 'Dr. Tom Lindqvist'];
+let dSel = null, tSel = null; const base = new Date(); const list = [];
+for (let i = 1; list.length < 5; i++) { const d = new Date(base); d.setDate(base.getDate() + i); if (d.getDay() % 6) list.push(d); }
+list.forEach((d, i) => { const b = document.createElement('button'); b.className = 'day'; b.setAttribute('aria-pressed', 'false');
+  b.innerHTML = `<small>${d.toLocaleDateString('en-GB', { weekday: 'short' })}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString('en-GB', { month: 'short' })}</small>`;
+  b.onclick = () => { days.querySelectorAll('.day').forEach((x) => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); dSel = d; drawTimes(i); }; days.append(b); });
+function drawTimes(di) { times.innerHTML = ''; tSel = null; SL.forEach((t, j) => { const b = document.createElement('button'); b.className = 'time'; b.textContent = t; b.setAttribute('aria-pressed', 'false');
+  if ((di * 3 + j * 5) % 7 < 3) b.disabled = true;
+  b.onclick = () => { times.querySelectorAll('.time').forEach((x) => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); tSel = t; sum(di + j); }; times.append(b); }); sum(); }
+function sum(k = 0) { $('#c-when').textContent = dSel && tSel ? `${dSel.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}, ${tSel}` : 'Pick a day and time'; $('#c-doc').textContent = docs[k % 2]; $('#confirm').disabled = !(dSel && tSel); $('#card').classList.remove('done'); }
+days.firstChild.click();
+$('#confirm').onclick = () => $('#card').classList.add('done');
+</script>
+</body>
+</html>

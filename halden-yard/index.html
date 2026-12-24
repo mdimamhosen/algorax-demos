@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halden Yard · Homes on the old ropeworks</title>
+<meta name="description" content="Halden Yard is a fictional apartment building. A property website demo by AlgoraX: pick a flat on the facade and see its sunlight through the day.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1e2a33">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1e2a33;--ink-2:#55636d;--stone:#e6dfd2;--stone-2:#d5ccbc;--bronze:#3b3328;--glass:#7fb5a8;--paper:#f3f1ec;--sun:#f6c66b}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:400 17px/1.6 'Schibsted Grotesk',system-ui,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--glass);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1240px,100% - 40px);margin-inline:auto}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:14px}
+.logo{font-family:Gloock,serif;font-size:24px;text-decoration:none;letter-spacing:-.01em}
+.r{display:flex;align-items:center;gap:16px}
+.demo{font-size:13px;color:var(--ink-2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:600;border:0;font-size:15px}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+h1,h2,h3{font-family:Gloock,serif;font-weight:400;letter-spacing:-.015em;line-height:1.02}
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:"text scene" "card scene";grid-template-rows:auto 1fr;column-gap:clamp(24px,4vw,64px);align-items:start;padding:clamp(28px,5vw,64px) 0 40px}
+h1{font-size:clamp(46px,6.4vw,96px);max-width:9ch}
+.lede{margin-top:20px;max-width:44ch;color:var(--ink-2);font-size:clamp(17px,1.4vw,19px)}
+.filters{margin-top:28px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--stone-2);background:transparent;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.count{margin-top:12px;font-size:14px;color:var(--ink-2)}
+.scene{position:relative;border-radius:28px;overflow:hidden;background:var(--sky,#9cc3d6);transition:background .6s}
+.scene svg{display:block;width:100%;height:auto}
+.clock{position:absolute;left:20px;right:20px;bottom:16px;display:flex;align-items:center;gap:14px;background:#ffffffd9;border-radius:999px;padding:8px 18px;backdrop-filter:blur(6px)}
+.clock output{font-weight:700;min-width:5.2ch;font-variant-numeric:tabular-nums}
+.clock input{flex:1;accent-color:var(--ink);min-height:30px}
+.clock small{font-size:13px;color:var(--ink-2);white-space:nowrap}
+.flat{cursor:pointer}
+.flat rect.w{stroke:var(--bronze);stroke-width:2.5;transition:fill .5s,opacity .3s}
+.flat.off{opacity:.28;pointer-events:none}
+.flat.sold rect.w{fill:#8c8a84!important}
+.flat:hover rect.frame,.flat.on rect.frame{stroke:var(--ink);stroke-width:4}
+.flat rect.frame{fill:none;stroke:transparent;stroke-width:4}
+.hero>div:first-child{grid-area:text}.scene{grid-area:scene}.card{grid-area:card;margin-top:28px;background:#fff;border-radius:22px;padding:22px 24px;box-shadow:0 18px 40px -28px #1e2a3366}
+.card h3{font-size:30px}
+.card .sub{color:var(--ink-2);font-size:15px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.facts div{background:var(--paper);border-radius:14px;padding:10px 12px}
+.facts b{display:block;font-size:19px}
+.facts span{font-size:13px;color:var(--ink-2)}
+.sunbar{height:12px;border-radius:99px;background:#e9e5dc;position:relative;overflow:hidden;margin:8px 0 4px}
+.sunbar i{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#f6c66b,#f0a64a);border-radius:99px}
+.sunbar em{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink);border-radius:2px}
+.sunlbl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink-2)}
+.card .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.hint{color:var(--ink-2);font-size:15px}
+.plan{padding:clamp(56px,8vw,110px) 0;background:var(--ink);color:var(--paper)}
+.plan .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);align-items:center}
+.plan h2{font-size:clamp(40px,5vw,72px)}
+.plan p{color:#c4ccd1;margin-top:16px;max-width:42ch}
+.plan svg{width:100%;height:auto;background:#26353f;border-radius:24px}
+.plan .room{fill:#33444f;stroke:#e6dfd2;stroke-width:3}
+.plan .room.lit{fill:#5d5a45}
+.plan text{fill:#e6dfd2;font:500 21px 'Schibsted Grotesk',sans-serif}
+.plan text.s{fill:#9fb0b9;font-size:17px}
+.why{padding:clamp(56px,8vw,100px) 0}
+.why .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:30px}
+.why h2{font-size:clamp(36px,4.4vw,60px);max-width:16ch}
+.why h3{font-size:24px;margin-bottom:8px}
+.why p{color:var(--ink-2)}
+.cta{background:var(--stone);padding:clamp(50px,7vw,90px) 0}
+.cta h2{font-size:clamp(34px,4.4vw,58px);max-width:18ch}
+.cta p{max-width:60ch;margin:14px 0 24px;color:var(--ink-2)}
+footer{padding:26px 0 40px;font-size:14px;color:var(--ink-2)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;grid-template-areas:"text" "scene" "card";grid-template-rows:auto}
+  .scene{margin-top:26px}
+  .plan .grid{grid-template-columns:1fr}
+  .why .cols{grid-template-columns:1fr}
+  .demo{display:none}
+}
+@media (max-width:520px){
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .clock{left:10px;right:10px;bottom:10px;padding:6px 14px;gap:10px}
+  .clock small{display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="#">Halden Yard</a>
+<div class="r"><span class="demo">Fictional development · demo by <a href="https://algorax.onrender.com" target="_blank" rel="noopener">AlgoraX</a></span><a class="btn" href="#viewing">Book a viewing</a></div></div></header>
+
+<main>
+<section class="wrap hero">
+  <div>
+    <h1>Choose your flat by the light.</h1>
+    <p class="lede">Twenty-eight homes on the old ropeworks quay. Tap a window to see the flat behind it, then drag the clock to watch where the sun lands through the day.</p>
+    <div class="filters" role="group" aria-label="Bedrooms">
+      <button class="chip" data-b="all" aria-pressed="true">All homes</button>
+      <button class="chip" data-b="1" aria-pressed="false">1 bed</button>
+      <button class="chip" data-b="2" aria-pressed="false">2 bed</button>
+      <button class="chip" data-b="3" aria-pressed="false">3 bed</button>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+  </div>
+  <div class="card" id="card" aria-live="polite"><p class="hint">Tap any window on the building to open that flat. Grey windows are reserved.</p></div>
+  <div class="scene" id="scene">
+    <svg id="bld" viewBox="0 0 640 700" role="img" aria-label="Front of Halden Yard, seven floors of four flats"></svg>
+    <label class="clock"><output id="time">13:00</output><input id="hour" type="range" min="6" max="21" step="0.25" value="13" aria-label="Time of day"><small>21 June · west-facing</small></label>
+  </div>
+</section>
+
+<section class="plan" id="plan"><div class="wrap grid">
+  <div><h2 id="ptitle">Inside the flat</h2><p id="pdesc">Pick a flat above and its plan appears here, with the rooms that get sun at the time on the clock filled warm.</p></div>
+  <svg id="planSvg" viewBox="0 0 560 380" role="img" aria-label="Floor plan"></svg>
+</div></section>
+
+<section class="why wrap">
+  <h2>What buyers ask first, answered on the page.</h2>
+  <div class="cols">
+    <div><h3>Which flats are left</h3><p>Availability comes from the sales sheet, so reserved homes grey out the moment an agent marks them.</p></div>
+    <div><h3>How the light falls</h3><p>Each flat's sun hours are worked out from its floor, its side of the building and the street in front.</p></div>
+    <div><h3>What it costs per month</h3><p>Every flat shows the price and the service charge, so nobody books a viewing for a home they can't afford.</p></div>
+  </div>
+</section>
+
+<section class="cta" id="viewing"><div class="wrap">
+  <h2>Want this for your development?</h2>
+  <p>Halden Yard is fictional; flats, prices and sun hours are examples. AlgoraX builds property sites with live availability, viewing booking and lead follow-up wired into your CRM.</p>
+  <a class="btn" href="https://algorax.onrender.com/#contact" target="_blank" rel="noopener">Talk to AlgoraX</a>
+</div></section>
+</main>
+<footer><div class="wrap"><span>Halden Yard is a fictional development. A design demo by <a href="https://algorax.onrender.com" target="_blank" rel="noopener">AlgoraX</a>.</span><span>Prices and sun hours are illustrative.</span></div></footer>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('bld');
+const FLOORS = 7, COLS = 4;
+const reserved = new Set(['1-0', '2-3', '4-1', '5-2', '6-0', '3-2']);
+const flats = [];
+for (let f = 0; f < FLOORS; f++) for (let c = 0; c < COLS; c++) {
+  const beds = c === 0 || c === 3 ? (f >= 5 ? 3 : 2) : 1;
+  const size = beds === 1 ? 48 + f : beds === 2 ? 72 + f * 1.5 : 98 + f * 2;
+  const price = Math.round((beds === 1 ? 285 : beds === 2 ? 410 : 590) * (1 + f * 0.035)) * 1000;
+  flats.push({ id: `${f}-${c}`, f, c, beds, size: Math.round(size), price, name: `${f === 0 ? 'G' : f}.${String(c + 1).padStart(2, '0')}`, sold: reserved.has(`${f}-${c}`) });
+}
+/* sky, ground, building */
+svg.innerHTML = `
+<defs><linearGradient id="fac" x1="0" x2="1"><stop offset="0" stop-color="#ece6da"/><stop offset="1" stop-color="#d9d0bf"/></linearGradient></defs>
+<circle id="sunDot" r="26" fill="#f6c66b"/>
+<rect x="0" y="640" width="640" height="60" fill="#5f6f73"/>
+<rect x="0" y="652" width="640" height="6" fill="#86979a"/>
+<rect id="shade" x="110" y="86" width="420" height="556" fill="#1e2a33" opacity="0"/>
+<rect x="110" y="86" width="420" height="556" fill="url(#fac)"/>
+<rect x="100" y="70" width="440" height="20" fill="#3b3328"/>
+<rect x="300" y="590" width="40" height="50" rx="3" fill="#3b3328"/>`;
+const W = 70, H = 50, GX = 140, GY = 112, DX = 96, DY = 70;
+for (const fl of flats) {
+  const row = FLOORS - 1 - fl.f;
+  const x = GX + fl.c * DX, y = GY + row * DY;
+  if (fl.f === 0 && (fl.c === 1 || fl.c === 2)) { fl.ground = true; }
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('class', 'flat' + (fl.sold ? ' sold' : ''));
+  g.setAttribute('tabindex', fl.sold ? '-1' : '0');
+  g.setAttribute('role', 'button');
+  g.setAttribute('aria-label', `Flat ${fl.name}, ${fl.beds} bed${fl.sold ? ', reserved' : ''}`);
+  const wy = fl.ground ? y - 6 : y;
+  g.innerHTML = `<rect class="frame" x="${x - 6}" y="${wy - 6}" width="${W + 12}" height="${H + 12}" rx="4"/><rect class="w" x="${x}" y="${wy}" width="${W}" height="${H}" rx="2"/><line x1="${x + W / 2}" x2="${x + W / 2}" y1="${wy}" y2="${wy + H}" stroke="#3b3328" stroke-width="2"/><rect x="${x - 4}" y="${wy + H}" width="${W + 8}" height="5" fill="#b9ae99"/>`;
+  fl.el = g; fl.rect = g.querySelector('.w');
+  svg.append(g);
+  if (!fl.sold) {
+    const pick = () => select(fl);
+    g.addEventListener('click', pick);
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+  }
+}
+/* a lower building across the street blocks the late sun from the lowest floors */
+svg.insertAdjacentHTML('beforeend', '<rect x="0" y="540" width="80" height="100" fill="#7a8789"/><rect x="560" y="500" width="80" height="140" fill="#6c797b"/>');
+
+/* sun model: west-facing facade, light from about 12:30 to sunset; corner flats catch extra side light;
+   the block opposite shades floors 0-1 after 18:30 */
+const sunOn = (fl, h) => {
+  const start = fl.c === 0 ? 11.5 : 12.5;
+  const end = fl.f <= 1 ? 18.5 : fl.f <= 3 ? 20 : 21;
+  return h >= start && h <= end;
+};
+const sunHours = (fl) => { let n = 0; for (let h = 6; h <= 21; h += 0.25) if (sunOn(fl, h)) n += 0.25; return n; };
+const range = (fl) => ({ a: fl.c === 0 ? 11.5 : 12.5, b: fl.f <= 1 ? 18.5 : fl.f <= 3 ? 20 : 21 });
+const fmt = (h) => `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+const gbp = (n) => '£' + n.toLocaleString('en-GB');
+
+const hour = document.getElementById('hour'), out = document.getElementById('time'), scene = document.getElementById('scene');
+const sunDot = document.getElementById('sunDot'), shade = document.getElementById('shade');
+let current = null, bedFilter = 'all';
+
+function paint() {
+  const h = +hour.value; out.textContent = fmt(h);
+  const t = (h - 6) / 15; // 0..1 across the day
+  sunDot.setAttribute('cx', 40 + t * 560); sunDot.setAttribute('cy', 60 + Math.pow(t - 0.5, 2) * 4 * 120 + 10);
+  const dusk = Math.max(0, (h - 19) / 2), dawn = Math.max(0, (8 - h) / 2);
+  const mix = Math.min(1, dusk + dawn);
+  scene.style.setProperty('--sky', mix > 0 ? `color-mix(in srgb, #9cc3d6 ${Math.round((1 - mix) * 100)}%, #e59a6e)` : '#9cc3d6');
+  for (const fl of flats) {
+    if (fl.sold) continue;
+    const lit = sunOn(fl, h);
+    fl.rect.style.fill = lit ? (h > 18 ? '#f3b166' : '#f6d690') : (h > 19.5 ? '#ffd9a0' : '#9fb3bb');
+  }
+  if (current) { renderCard(current); renderPlan(current); }
+}
+function applyFilter() {
+  let n = 0;
+  for (const fl of flats) {
+    const show = bedFilter === 'all' || String(fl.beds) === bedFilter;
+    fl.el.classList.toggle('off', !show);
+    if (show && !fl.sold) n++;
+  }
+  document.getElementById('count').textContent = `${n} homes available${bedFilter === 'all' ? '' : ` with ${bedFilter} bedroom${bedFilter === '1' ? '' : 's'}`}`;
+}
+function renderCard(fl) {
+  const r = range(fl), h = +hour.value, lit = sunOn(fl, h);
+  const pct = (x) => ((x - 6) / 15) * 100;
+  document.getElementById('card').innerHTML = `
+    <h3>Flat ${fl.name}</h3>
+    <p class="sub">${fl.f === 0 ? 'Ground floor' : `Floor ${fl.f}`} · ${fl.c === 0 || fl.c === 3 ? 'corner, two aspects' : 'west aspect'}</p>
+    <div class="facts">
+      <div><b>${fl.beds}</b><span>bedroom${fl.beds > 1 ? 's' : ''}</span></div>
+      <div><b>${fl.size} m²</b><span>inside</span></div>
+      <div><b>${gbp(fl.price)}</b><span>asking</span></div>
+      <div><b>${sunHours(fl)} h</b><span>sun, 21 June</span></div>
+    </div>
+    <div class="sunbar" aria-hidden="true"><i style="left:${pct(r.a)}%;right:${100 - pct(r.b)}%"></i><em style="left:${pct(h)}%"></em></div>
+    <div class="sunlbl"><span>06:00</span><span>Sun ${fmt(r.a)} to ${fmt(r.b)} · ${lit ? 'in sun now' : 'in shade now'}</span><span>21:00</span></div>
+    <div class="acts"><a class="btn" href="#viewing">Book a viewing of ${fl.name}</a><a class="btn ghost" href="#plan">See the plan</a></div>`;
+}
+function renderPlan(fl) {
+  const h = +hour.value, lit = sunOn(fl, h);
+  const rooms = fl.beds === 1
+    ? [['Living and kitchen', 20, 20, 330, 200, true], ['Bedroom', 360, 20, 180, 200, true], ['Bath', 360, 230, 180, 130, false], ['Hall', 20, 230, 330, 130, false]]
+    : fl.beds === 2
+    ? [['Living and kitchen', 20, 20, 300, 210, true], ['Bedroom 1', 330, 20, 210, 160, true], ['Bedroom 2', 330, 190, 210, 170, fl.c === 0 || fl.c === 3], ['Bath', 20, 240, 140, 120, false], ['Hall', 170, 240, 150, 120, false]]
+    : [['Living and kitchen', 20, 20, 300, 200, true], ['Bedroom 1', 330, 20, 210, 150, true], ['Bedroom 2', 330, 180, 210, 90, true], ['Bedroom 3', 330, 280, 210, 80, false], ['Bath', 20, 230, 150, 130, false], ['Study', 180, 230, 140, 130, false]];
+  const ps = document.getElementById('planSvg');
+  ps.innerHTML = rooms.map(([n, x, y, w, hh, west]) => `<rect class="room${lit && west ? ' lit' : ''}" x="${x}" y="${y}" width="${w}" height="${hh}" rx="6"/><text x="${x + 14}" y="${y + 34}">${n}</text>`).join('')
+    + `<text class="s" x="22" y="16" dy="-1">West, the quay side, is at the top</text>`;
+  document.getElementById('ptitle').textContent = `Inside ${fl.name}`;
+  document.getElementById('pdesc').textContent = `${fl.beds} bedroom${fl.beds > 1 ? 's' : ''}, ${fl.size} m². At ${fmt(h)} ${lit ? 'the warm rooms are in direct sun.' : 'the flat is in shade; drag the clock to see when the sun arrives.'} Service charge about ${gbp(Math.round(fl.size * 3.4))} a month.`;
+}
+function select(fl, quiet) {
+  current?.el.classList.remove('on'); fl.el.classList.add('on'); current = fl;
+  if (!quiet) history.replaceState(null, '', `#flat-${fl.name}`);
+  renderCard(fl); renderPlan(fl);
+}
+document.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  bedFilter = b.dataset.b; applyFilter();
+}));
+hour.addEventListener('input', paint);
+applyFilter(); paint();
+const fromHash = flats.find((x) => `#flat-${x.name}` === location.hash);
+select(fromHash && !fromHash.sold ? fromHash : flats.find((x) => x.id === '4-3'), true);
+</script>
+</body>
+</html>
