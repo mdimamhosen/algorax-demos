@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sunwise Solar · Watch the sun cross your roof</title>
+<meta name="description" content="A solar installer site in 3D: turn the house to your roof's direction, drag the sun across the day and see panels, power and savings before asking for a quote. A fictional demo by AlgoraX.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#a8cbe0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317264a'/%3E%3Ccircle cx='32' cy='26' r='11' fill='%23f6c445'/%3E%3Cpath d='M12 50l8-14h24l8 14z' fill='%234a6fb5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cell:#17264a;--sun:#f6c445;--clay:#b9643f;--ink:#17202e;--ink-2:#4d5866;--card:#fffdf8f2;--pad:clamp(16px,2.6vw,40px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;font:400 16px/1.5 Outfit,system-ui,sans-serif;color:var(--ink);background:#a8cbe0}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:fixed;inset:0 0 auto;z-index:2;padding:var(--pad);display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
+header>*{pointer-events:auto}
+.brand{font:400 28px/1 'DM Serif Display',Georgia,serif;display:flex;align-items:center;gap:10px}
+.brand i{width:24px;height:24px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 6px #f6c44555}
+.algo{font-size:12.5px;color:#263446;text-align:right}.algo a{color:inherit}
+.title{position:fixed;z-index:2;left:var(--pad);bottom:var(--pad);max-width:min(520px,44vw);pointer-events:none}
+h1{font:400 clamp(44px,5vw,78px)/.95 'DM Serif Display',Georgia,serif;letter-spacing:-.01em;color:#fff;text-shadow:0 2px 30px #17264a55;text-wrap:balance}
+.title p{color:#fff;margin-top:12px;max-width:40ch;text-shadow:0 1px 14px #17264a88;font-size:17px}
+.card{position:fixed;z-index:2;right:var(--pad);top:50%;transform:translateY(-50%);width:min(380px,100vw - 2*var(--pad));background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:20px;padding:20px;box-shadow:0 30px 60px -30px #17264a88;display:flex;flex-direction:column;gap:14px}
+.now{display:flex;align-items:baseline;justify-content:space-between;background:var(--cell);color:#fff;border-radius:14px;padding:12px 16px}
+.now b{font:400 34px/1 'DM Serif Display';font-variant-numeric:tabular-nums}.now span{color:#b8c6e4;font-size:13.5px}
+label{display:flex;justify-content:space-between;font-weight:600;font-size:14.5px}label span{color:var(--ink-2);font-weight:500}
+input[type=range]{width:100%;accent-color:var(--clay);height:28px}
+.compass{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.compass button{font:500 14px Outfit;border:1px solid #17202e2a;background:#fff;border-radius:999px;min-height:36px;padding:0 12px;cursor:pointer}
+.compass button[aria-pressed=true]{background:var(--cell);border-color:var(--cell);color:#fff}
+.out{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.out div{background:#f1ebe0;border-radius:12px;padding:10px 12px}
+.out b{display:block;font:400 24px/1 'DM Serif Display';font-variant-numeric:tabular-nums}.out small{font-size:12.5px;color:var(--ink-2)}
+.cta{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:0;border-radius:999px;background:var(--sun);color:var(--cell);font:700 15px Outfit;cursor:pointer;text-decoration:none}
+.note{font-size:12.5px;color:var(--ink-2)}
+:focus-visible{outline:3px solid var(--clay);outline-offset:3px}
+dialog{border:0;border-radius:18px;padding:24px;max-width:min(460px,94vw)}
+dialog::backdrop{background:#17264a88;backdrop-filter:blur(6px)}
+dialog h2{font:400 32px/1 'DM Serif Display'}dialog p{margin-top:10px;color:var(--ink-2)}
+dialog input{width:100%;margin-top:10px;border:1px solid #17202e2a;border-radius:10px;min-height:46px;padding:0 14px;font:inherit}
+@media(max-width:860px){.card{top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:none;right:12px;left:12px;width:auto;padding:14px;gap:10px}
+ .title{top:76px;bottom:auto;max-width:none;right:var(--pad)}h1{font-size:40px}.title p{display:none}.algo{display:none}.out b{font-size:20px}.now b{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="3D house with solar panels under a moving sun"></canvas>
+<header><div class="brand"><i></i>Sunwise Solar</div><div class="algo">Fictional installer · demo by <a href="https://algorax.onrender.com" target="_blank" rel="noopener">AlgoraX</a></div></header>
+<div class="title"><h1>Watch the sun cross your roof.</h1><p>Turn the house to face your roof's direction and drag the day. Panels, power and savings come from what you set, before anyone visits.</p></div>
+<aside class="card" aria-label="Your roof">
+  <div class="now" aria-live="polite"><span>Producing now</span><b id="now">3.1 kW</b></div>
+  <div><label for="hour">Time of day <span id="hourV">12:00</span></label><input type="range" id="hour" min="5" max="21" step=".05" value="9"></div>
+  <div><label>Your roof faces</label><div class="compass" id="dir" role="group" aria-label="Roof direction"><button data-r="0" data-f="1" aria-pressed="true">South</button><button data-r="0.785" data-f=".93" aria-pressed="false">South-east</button><button data-r="-0.785" data-f=".93" aria-pressed="false">South-west</button><button data-r="1.571" data-f=".8" aria-pressed="false">East</button><button data-r="-1.571" data-f=".8" aria-pressed="false">West</button><button data-r="3.1416" data-f=".58" aria-pressed="false">North</button></div></div>
+  <div><label for="bill">Monthly electricity bill <span id="billV">£140</span></label><input type="range" id="bill" min="40" max="400" step="10" value="140"></div>
+  <div class="out"><div><b id="o1">12</b><small>panels</small></div><div><b id="o3">4,150</b><small>kWh a year</small></div><div><b id="o4">£1,060</b><small>saved a year</small></div></div>
+  <div class="cta"><span class="note">Pays back in <b id="o5">7.2 years</b>. Example prices.</span><button class="btn" id="quote">Send my estimate</button></div>
+</aside>
+<dialog id="dlg"><h2>Get the exact number</h2><p>A surveyor checks your roof from satellite images, then visits once. Your settings go with the request.</p><input aria-label="Postcode" placeholder="Postcode"><input aria-label="Email" type="email" placeholder="Email"><p id="ok" hidden>Demo only: nothing was sent. Sunwise Solar is fictional. AlgoraX builds quote tools like this for installers and trades. <a href="https://algorax.onrender.com/#contact" target="_blank" rel="noopener">Talk to AlgoraX</a></p><p style="display:flex;gap:10px;margin-top:16px"><button class="btn" id="send">Send</button><button class="btn" id="x" style="background:#eee">Close</button></p></dialog>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches, portrait = () => innerWidth / innerHeight < .9;
+const r = new T.WebGLRenderer({ canvas: $('c'), antialias: true }); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .5, 400);
+scene.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .35;
+const hemi = new T.HemisphereLight(0xcfe6ff, 0x5a6b3a, .6); scene.add(hemi);
+const sun = new T.DirectionalLight(0xfff2d6, 3.2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 120 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; scene.add(sun, sun.target);
+function tex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...rep); } return t; }
+const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(11);
+const grass = tex(512, 512, (g, w, h) => { g.fillStyle = '#7f9e57'; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { g.fillStyle = `hsl(${78 + rnd() * 20},${30 + rnd() * 25}%,${32 + rnd() * 18}%)`; g.fillRect(rnd() * w, rnd() * h, 2, 3); } }, [10, 10]);
+const tiles = tex(256, 256, (g, w, h) => { g.fillStyle = '#6a3a28'; g.fillRect(0, 0, w, h); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = `hsl(14,${38 + rnd() * 10}%,${22 + rnd() * 8}%)`; g.fillRect(x * 32 + (y % 2) * 16, y * 32, 30, 28); } }, [3, 2]);
+const render = tex(256, 256, (g, w, h) => { g.fillStyle = '#efe6d6'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(120,100,70,${rnd() * .06})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); } }, [2, 1]);
+const M = { grass: new T.MeshStandardMaterial({ map: grass, roughness: 1 }), wall: new T.MeshStandardMaterial({ map: render, roughness: .95 }), roof: new T.MeshStandardMaterial({ map: tiles, roughness: .85 }),
+  glass: new T.MeshPhysicalMaterial({ color: 0x9bb8cf, roughness: .05, metalness: .2, clearcoat: 1 }), door: new T.MeshStandardMaterial({ color: 0xb9643f, roughness: .6 }), trim: new T.MeshStandardMaterial({ color: 0xf8f4ec, roughness: .7 }),
+  panel: new T.MeshPhysicalMaterial({ color: 0x1b2b55, roughness: .18, metalness: .55, clearcoat: 1, clearcoatRoughness: .08, emissive: 0x2c5bd6, emissiveIntensity: 0 }), frame: new T.MeshStandardMaterial({ color: 0xc9d1dc, roughness: .3, metalness: .9 }),
+  path: new T.MeshStandardMaterial({ color: 0xd8cdb8, roughness: .95 }), leaf: new T.MeshStandardMaterial({ color: 0x4f7a3a, roughness: .9 }), bark: new T.MeshStandardMaterial({ color: 0x5a4230, roughness: 1 }) };
+const add = (parent, geo, mat, x, y, z, o = {}) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = o.cast ?? true; m.receiveShadow = true; if (o.r) m.rotation.set(...o.r); parent.add(m); return m; };
+add(scene, new T.CircleGeometry(80, 64).rotateX(-Math.PI / 2), M.grass, 0, 0, 0, { cast: false });
+/* house: walls 10 x 7, ridge along x, roof slopes face +z (south) and -z */
+const house = new T.Group(); scene.add(house);
+const W = 10, D = 7, H = 4.6, pitchA = .62, run = D / 2 + .5, rise = Math.tan(pitchA) * (D / 2);
+add(house, new T.BoxGeometry(W, H, D), M.wall, 0, H / 2, 0);
+const gable = new T.Shape([new T.Vector2(-D / 2, 0), new T.Vector2(D / 2, 0), new T.Vector2(0, rise)].map(v => v)); const gg = new T.ExtrudeGeometry(gable, { depth: W, bevelEnabled: false }); gg.rotateY(Math.PI / 2); gg.translate(-W / 2, H, 0); add(house, gg, M.wall, 0, 0, 0);
+const slope = Math.hypot(run, Math.tan(pitchA) * run);
+for (const s of [1, -1]) { const p = add(house, new T.BoxGeometry(W + .8, .18, slope), M.roof, 0, H + rise / 2 - .02, s * (D / 4 + .2), { r: [s * pitchA, 0, 0] }); }
+add(house, new T.BoxGeometry(.8, 1.6, .8), M.wall, 3, H + rise, -1.2);
+add(house, new T.BoxGeometry(1.2, 2.3, .1), M.door, 0, 1.15, D / 2 + .02);
+for (const x of [-3.2, 3.2]) for (const y of [1.5, 3.4]) { add(house, new T.BoxGeometry(1.6, 1.2, .12), M.trim, x, y, D / 2 + .02); add(house, new T.BoxGeometry(1.36, .96, .14), M.glass, x, y, D / 2 + .03, { cast: false }); }
+add(house, new T.BoxGeometry(1.6, 1.2, .12), M.trim, 0, 3.4, D / 2 + .02); add(house, new T.BoxGeometry(1.36, .96, .14), M.glass, 0, 3.4, D / 2 + .03, { cast: false });
+add(house, new T.BoxGeometry(1.4, .04, 6), M.path, 0, .02, D / 2 + 3, { cast: false });
+/* panels on the south slope: instanced */
+const roofN = new T.Vector3(0, Math.cos(pitchA), Math.sin(pitchA)), slopeGroup = new T.Group(); slopeGroup.position.set(0, H + rise / 2 + .1, D / 4 + .2); slopeGroup.rotation.x = pitchA; house.add(slopeGroup);
+const PW = 1.05, PH = 1.7, MAXC = 8, MAXR = 2, panels = new T.InstancedMesh(new T.BoxGeometry(PW - .06, .06, PH - .08), M.panel, MAXC * MAXR); panels.castShadow = true; panels.receiveShadow = true; slopeGroup.add(panels);
+const frames = new T.InstancedMesh(new T.BoxGeometry(PW, .04, PH), M.frame, MAXC * MAXR); slopeGroup.add(frames);
+const dummy = new T.Object3D();
+function layPanels(n) { let i = 0; for (let row = 0; row < MAXR; row++) for (let c = 0; c < MAXC; c++) { const show = i < n; dummy.position.set((c - (MAXC - 1) / 2) * PW, .06, (row - .5) * PH); dummy.scale.setScalar(show ? 1 : 0); dummy.updateMatrix(); panels.setMatrixAt(i, dummy.matrix); dummy.position.y = .02; dummy.updateMatrix(); frames.setMatrixAt(i, dummy.matrix); i++; } panels.instanceMatrix.needsUpdate = frames.instanceMatrix.needsUpdate = true; }
+/* garden */
+function tree(x, z, s) { const g = new T.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); add(g, new T.CylinderGeometry(.18, .26, 2.2, 8), M.bark, 0, 1.1, 0); for (let i = 0; i < 4; i++) add(g, new T.IcosahedronGeometry(1.2 - i * .12, 1), M.leaf, (rnd() - .5) * .9, 2.6 + i * .55, (rnd() - .5) * .9); scene.add(g); }
+tree(-11, -4, 1.3); tree(-9, 6, 1); tree(12, -6, 1.5); tree(14, 5, 1.1); tree(-16, 0, 1.6); tree(8, -12, 1.2);
+for (let i = -12; i <= 12; i += 1.2) add(scene, new T.BoxGeometry(.12, 1, .12), M.trim, i, .5, 10);
+add(scene, new T.BoxGeometry(25, .08, .1), M.trim, 0, .85, 10, { cast: false });
+/* visible sun */
+const glowT = tex(128, 128, g => { const q = g.createRadialGradient(64, 64, 0, 64, 64, 64); q.addColorStop(0, '#fffbe8'); q.addColorStop(.2, '#ffe39a'); q.addColorStop(.5, '#ffd06633'); q.addColorStop(1, '#0000'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); });
+const sunSprite = new T.Sprite(new T.SpriteMaterial({ map: glowT, depthWrite: false, fog: false })); sunSprite.scale.setScalar(26); scene.add(sunSprite);
+scene.fog = new T.Fog(0xa8cbe0, 60, 160);
+
+/* ---------- model ---------- */
+let face = 1, faceRot = 0, rotCur = 0;
+const sunDir = new T.Vector3(), skyA = new T.Color(), tmp = new T.Color(), fmt = n => n.toLocaleString('en-GB');
+function sunAt(h) { const a = (h - 13) / 7.5 * Math.PI / 2, el = Math.max(-.2, .98 * Math.cos(a) - .05); sunDir.set(-Math.sin(a) * Math.cos(el), Math.sin(el), Math.cos(a) * Math.cos(el) * .9 + .1).normalize(); return el; }
+function model() {
+  const bill = +$('bill').value, n = Math.min(16, Math.max(6, Math.round(bill / 12))), kw = n * .41, kwh = Math.round(kw * 1000 * face / 10) * 10;
+  const use = bill / .27 * 12, self = Math.min(kwh, use * .55), save = Math.round((self * .27 + (kwh - self) * .12) / 10) * 10, pay = (kw * 1400 + 1500) / save;
+  $('billV').textContent = '£' + bill; $('o1').textContent = n; $('o3').textContent = fmt(kwh); $('o4').textContent = '£' + fmt(save); $('o5').textContent = (pay > 30 ? '30+' : pay.toFixed(1)) + ' years';
+  layPanels(n); return { n, kw };
+}
+let sys = model(), hourCur = +$('hour').value, dirty = true;
+function sky(el) { const day = T.MathUtils.clamp(el * 2.2, 0, 1), dusk = T.MathUtils.clamp(1 - Math.abs(el - .08) * 7, 0, 1);
+  skyA.setRGB(.16 + .5 * day, .2 + .6 * day, .32 + .58 * day); skyA.lerp(tmp.setRGB(.98, .62, .4), dusk * .55); scene.background = skyA; scene.fog.color.copy(skyA); document.body.style.background = '#' + skyA.getHexString();
+  sun.intensity = 3.4 * T.MathUtils.clamp(el * 3, 0, 1); sun.color.setRGB(1, .82 + .16 * day, .62 + .3 * day); hemi.intensity = .25 + .45 * day; scene.environmentIntensity = .12 + .3 * day; }
+['bill'].forEach(i => $(i).addEventListener('input', () => { sys = model(); dirty = true; }));
+$('hour').addEventListener('input', () => { auto = false; dirty = true; });
+$('dir').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; face = +b.dataset.f; faceRot = +b.dataset.r; $('dir').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); sys = model(); dirty = true; });
+$('quote').onclick = () => $('dlg').showModal(); $('x').onclick = () => $('dlg').close(); $('send').onclick = () => $('ok').hidden = false;
+/* camera */
+let mx = 0; addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth - .5; dirty = true; } });
+function size() { r.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 2)); r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; dirty = true; }
+addEventListener('resize', size); size();
+let auto = !still, last = performance.now(), born = last;
+function frame(now) { requestAnimationFrame(frame); if (document.hidden) return; const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (auto) { const v = +$('hour').value + dt * .9; $('hour').value = v > 13.5 ? 13.5 : v; if (v > 13.5) auto = false; dirty = true; }
+  const goal = +$('hour').value, prevH = hourCur, prevR = rotCur; hourCur += (goal - hourCur) * (1 - Math.exp(-dt * 6)); rotCur += (faceRot - rotCur) * (1 - Math.exp(-dt * 4));
+  if (Math.abs(prevH - hourCur) > 1e-4 || Math.abs(prevR - rotCur) > 1e-4) dirty = true;
+  const intro = still ? 1 : Math.min(1, (now - born) / 2200), io = 1 - (1 - intro) ** 3; if (intro < 1) dirty = true;
+  if (!dirty) return; dirty = false;
+  const h = hourCur, el = sunAt(h); $('hourV').textContent = String(Math.floor(h)).padStart(2, '0') + ':' + String(Math.floor(h % 1 * 60)).padStart(2, '0');
+  house.rotation.y = rotCur; sky(el);
+  sun.position.copy(sunDir).multiplyScalar(50); sun.target.position.set(0, 0, 0); sunSprite.position.copy(sunDir).multiplyScalar(140); sunSprite.visible = el > -.05;
+  const n = roofN.clone().applyAxisAngle(T.Object3D.DEFAULT_UP, rotCur), irr = Math.max(0, n.dot(sunDir)) * T.MathUtils.clamp(el * 4, 0, 1);
+  M.panel.emissiveIntensity = irr * .35; $('now').textContent = (sys.kw * irr * .92).toFixed(1) + ' kW';
+  /* camera: three-quarter from the south-east, phone sits further back and higher */
+  const P = portrait(), dist = (P ? 52 : 36) * (1 + (1 - io) * .35), ang = .62 + mx * .12 + (1 - io) * .5;
+  cam.position.set(Math.sin(ang) * dist, (P ? 19 : 12) + (1 - io) * 6, Math.cos(ang) * dist); cam.lookAt(P ? 0 : -2.5, P ? 1 : -.2, P ? 0 : 1.5);
+  if (!P) cam.setViewOffset(innerWidth, innerHeight, innerWidth * .04, 0, innerWidth, innerHeight); else cam.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .08, innerWidth, innerHeight);
+  cam.updateProjectionMatrix(); r.render(scene, cam); }
+requestAnimationFrame(frame);
+</script>
+</body></html>

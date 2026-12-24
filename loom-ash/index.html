@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Loom &amp; Ash · Pull it off the rail</title>
+<meta name="description" content="A clothing shop in 3D: the product list is a rail of hangers. Pull a piece forward, change its dye and drop it into the bag. A fictional demo by AlgoraX.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#e8dfcf">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23283a5c'/%3E%3Cpath d='M32 14a5 5 0 0 1 5 5c0 3-5 4-5 7l20 14H12l20-14' fill='none' stroke='%23ece4d6' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--linen:#e8dfcf;--ink:#211f1c;--dim:#6a645b;--rust:#a4532f;--indigo:#283a5c;--pad:clamp(16px,2.6vw,40px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--linen);color:var(--ink);font:400 16px/1.5 Jost,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+canvas.hit{cursor:pointer}
+header{position:fixed;inset:0 0 auto;z-index:2;padding:var(--pad);display:flex;justify-content:space-between;align-items:center;gap:14px}
+.brand{font:500 28px/1 'Bodoni Moda',Georgia,serif;letter-spacing:.02em}
+.algo{font-size:12.5px;color:var(--dim)}.algo a{color:inherit}
+.bag{display:flex;gap:8px;align-items:center;background:var(--ink);color:var(--linen);border-radius:999px;min-height:44px;padding:0 18px;font:500 15px Jost}
+.bag b{background:var(--rust);border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px;transition:transform .35s cubic-bezier(.16,1,.3,1)}
+.bag b.pop{transform:scale(1.5)}
+.title{position:fixed;z-index:2;left:var(--pad);bottom:var(--pad);max-width:min(520px,60vw);transition:opacity .4s}
+h1{font:500 clamp(44px,6vw,92px)/.92 'Bodoni Moda',Georgia,serif;letter-spacing:-.02em}
+h1 i{font-weight:400;color:var(--indigo)}
+.title p{color:var(--dim);margin-top:12px;max-width:38ch}
+.nav{position:fixed;z-index:2;right:var(--pad);bottom:var(--pad);display:flex;gap:10px;transition:opacity .4s}
+button{font:500 15px Jost;min-height:46px;padding:0 20px;border-radius:999px;border:1px solid #211f1c33;background:#fffaf2cc;color:var(--ink);cursor:pointer}
+button:hover{background:var(--ink);color:var(--linen)}
+button.go{background:var(--rust);border-color:var(--rust);color:#fff}
+:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+.detail{position:fixed;z-index:2;right:var(--pad);top:50%;transform:translate(30px,-50%);opacity:0;pointer-events:none;width:min(340px,100vw - 2*var(--pad));transition:.45s cubic-bezier(.16,1,.3,1)}
+.detail.on{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+.detail h2{font:500 clamp(40px,4.4vw,60px)/.95 'Bodoni Moda',Georgia,serif}
+.detail .price{font:500 22px 'Bodoni Moda';margin-top:8px}
+.detail p.d{color:var(--dim);margin-top:10px}
+.detail h3{font:600 13px Jost;color:var(--dim);margin-top:16px}
+.dyes,.sizes{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+.dyes button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--linen);box-shadow:0 0 0 1px #0003}
+.dyes button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.sizes button{min-height:44px;padding:0 16px;border-radius:10px}
+.sizes button[aria-pressed=true]{background:var(--ink);color:var(--linen)}
+.fit{font-size:14px;color:var(--indigo);margin-top:8px}
+.row{display:flex;gap:10px;margin-top:18px}
+.note{font-size:12.5px;color:var(--dim);margin-top:12px}.note a{color:inherit}
+@media(max-width:860px){.algo{display:none}.title{bottom:86px;max-width:none;right:var(--pad)}h1{font-size:46px}.title p{display:none}
+ .detail{top:auto;bottom:0;left:0;right:0;width:auto;transform:translateY(30px);background:#f4eee3f2;padding:16px var(--pad) max(16px,env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
+ .detail.on{transform:none}.detail h2{font-size:32px}.detail p.d{display:none}.detail h3{margin-top:8px}.nav{left:var(--pad);justify-content:space-between}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="A clothes rail with six garments. The buttons below do the same job."></canvas>
+<header><div class="brand">Loom &amp; Ash</div><span class="algo">Fictional label · demo by <a href="https://algorax.onrender.com" target="_blank" rel="noopener">AlgoraX</a></span><div class="bag" aria-live="polite">Bag <b id="count">0</b></div></header>
+<div class="title" id="title"><h1>Pull it off <i>the rail.</i></h1><p>Plant-dyed clothes in small batches. Slide the rail and tap a piece to bring it forward.</p></div>
+<div class="nav" id="nav"><button id="prev" aria-label="Slide the rail left">Previous</button><button id="pick" class="go">Pull this one</button><button id="next" aria-label="Slide the rail right">Next</button></div>
+<aside class="detail" id="detail" aria-live="polite">
+  <h2 id="dn"></h2><p class="price" id="dp"></p><p class="d" id="dd"></p>
+  <h3>Dye</h3><div class="dyes" id="dyes"></div>
+  <h3>Size</h3><div class="sizes" id="sizes"></div><p class="fit" id="fit"></p>
+  <div class="row"><button class="go" id="add">Add to bag</button><button id="back">Back to the rail</button></div>
+  <p class="note">Fictional label; nothing is for sale. AlgoraX builds shops like this. <a href="https://algorax.onrender.com/#contact" target="_blank" rel="noopener">Talk to AlgoraX</a></p>
+</aside>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches, portrait = () => innerWidth / innerHeight < .9;
+const DYE = { Indigo: '#2b3e63', Madder: '#a4532f', Walnut: '#6b4e36', Undyed: '#ddd3c0', Weld: '#c9a83b', Ash: '#6d6a64' };
+/* silhouettes in a 200 x 300 box, hanger hook at (100, 28) */
+const SH = { coat: [[40, 60], [100, 50], [160, 60], [182, 210], [150, 214], [148, 300], [52, 300], [50, 214], [18, 210]],
+  shirt: [[44, 60], [100, 52], [156, 60], [188, 120], [160, 134], [152, 110], [152, 250], [48, 250], [48, 110], [40, 134], [12, 120]],
+  dress: [[68, 60], [100, 54], [132, 60], [136, 120], [176, 300], [24, 300], [64, 120]],
+  knit: [[46, 62], [100, 54], [154, 62], [190, 200], [164, 208], [150, 140], [150, 246], [50, 246], [50, 140], [36, 208], [10, 200]],
+  trouser: [[56, 60], [144, 60], [156, 310], [110, 310], [100, 140], [90, 310], [44, 310]] };
+const P = [
+ { n: 'Field coat', s: 'coat', p: '£240', d: 'Heavy cotton drill, lined with undyed linen. Cut long, with deep pockets.', dyes: ['Indigo', 'Walnut', 'Ash'], fit: { S: 'Roomy on the shoulder', M: 'True to size', L: 'Long in the sleeve' } },
+ { n: 'Workshirt', s: 'shirt', p: '£95', d: 'Soft twill that fades a little with every wash. Two chest pockets.', dyes: ['Undyed', 'Indigo', 'Madder'], fit: { S: 'Close fit', M: 'True to size', L: 'Relaxed' } },
+ { n: 'Smock dress', s: 'dress', p: '£160', d: 'Linen smock with a dropped waist. Falls below the knee.', dyes: ['Madder', 'Weld', 'Indigo'], fit: { S: 'Below the knee on 165 cm', M: 'True to size', L: 'Generous through the body' } },
+ { n: 'Fisher knit', s: 'knit', p: '£130', d: 'Undyed and plant-dyed wool, knitted in Donegal in small runs.', dyes: ['Undyed', 'Walnut', 'Ash'], fit: { S: 'Snug', M: 'True to size', L: 'Oversized' } },
+ { n: 'Wide trouser', s: 'trouser', p: '£110', d: 'High rise and a wide leg, in washed canvas.', dyes: ['Ash', 'Indigo', 'Walnut'], fit: { S: '26 to 28 waist', M: '29 to 31 waist', L: '32 to 34 waist' } },
+ { n: 'Overshirt', s: 'shirt', p: '£120', d: 'Wool-blend overshirt, warm enough for autumn on its own.', dyes: ['Weld', 'Walnut', 'Ash'], fit: { S: 'Close fit', M: 'True to size', L: 'Relaxed' } } ];
+
+const r = new T.WebGLRenderer({ canvas: $('c'), antialias: true }); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+const scene = new T.Scene(); scene.background = new T.Color(0xe8dfcf); scene.fog = new T.Fog(0xe8dfcf, 14, 30);
+const cam = new T.PerspectiveCamera(30, 1, .1, 100);
+scene.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .5;
+scene.add(new T.HemisphereLight(0xfff4e2, 0xb8a88c, .7));
+const key = new T.DirectionalLight(0xfff0dc, 2.4); key.position.set(-4, 7, 6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; Object.assign(key.shadow.camera, { left: -8, right: 8, top: 6, bottom: -4 }); key.shadow.bias = -.0005; scene.add(key);
+const rim = new T.DirectionalLight(0xffd8b0, 1.2); rim.position.set(5, 3, -5); scene.add(rim);
+/* studio floor with a soft curve into the wall */
+{ const g = new T.PlaneGeometry(40, 20, 1, 40); const pos = g.attributes.position; for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); const t = (y + 10) / 20; /* 0 front .. 1 back */ const z = -t * 10 + 3, h = t > .6 ? Math.pow((t - .6) / .4, 2) * 8 : 0; pos.setXYZ(i, pos.getX(i), h, z - (t > .6 ? (t - .6) * 2 : 0)); } g.computeVertexNormals();
+  const floor = new T.Mesh(g, new T.MeshStandardMaterial({ color: 0xe8dfcf, roughness: .95 })); floor.receiveShadow = true; scene.add(floor); }
+const brass = new T.MeshStandardMaterial({ color: 0xb98a3e, roughness: .28, metalness: 1 }), oak = new T.MeshStandardMaterial({ color: 0xb48a5a, roughness: .55 });
+const RAILY = 3.1, SP = 1.3;
+{ const bar = new T.Mesh(new T.CylinderGeometry(.035, .035, 12, 24).rotateZ(Math.PI / 2), brass); bar.position.set(0, RAILY, 0); bar.castShadow = true; scene.add(bar);
+  for (const x of [-5.6, 5.6]) { const post = new T.Mesh(new T.CylinderGeometry(.04, .04, RAILY, 16), brass); post.position.set(x, RAILY / 2, 0); post.castShadow = true; scene.add(post); const foot = new T.Mesh(new T.CylinderGeometry(.3, .32, .05, 32), brass); foot.position.set(x, .03, 0); scene.add(foot); } }
+/* garments: a finely divided cloth sheet cut out by the silhouette, with drawn seams and folds pushed into it */
+const S = .0086, GW = 200 * S, GH = 320 * S;
+function cut(pts, k) { const c = document.createElement('canvas'); c.width = 512; c.height = 820; const g = c.getContext('2d'), f = 512 / 200; g.scale(f, f); g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); return { c, g, f }; }
+function clothTex(it) { const pts = SH[it.s];
+  const A = cut(pts); A.g.fillStyle = '#000'; A.g.fillRect(-10, -10, 400, 400); A.g.fillStyle = '#fff'; A.g.fill(); const alpha = new T.CanvasTexture(A.c);
+  const B = cut(pts), g = B.g; g.fillStyle = '#f2efe9'; g.fillRect(-10, -10, 400, 400); g.save(); g.clip();
+  for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * .06})`; g.fillRect(Math.random() * 200, Math.random() * 320, .8, 2.2); }   /* weave */
+  for (let y = 0; y < 320; y += 1.6) { g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(0, y, 200, .5); }
+  g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 1; g.setLineDash([2.5, 2]);
+  const line = (...p) => { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
+  const btn = (x, y) => { g.setLineDash([]); g.fillStyle = 'rgba(30,24,18,.55)'; g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.arc(x - .8, y - .8, 1.1, 0, 7); g.fill(); g.setLineDash([2.5, 2]); };
+  if (it.s === 'coat') { line([100, 54], [100, 300]); line([78, 56], [100, 120], [122, 56]); line([58, 214], [58, 298]); line([142, 214], [142, 298]); g.strokeRect(62, 200, 26, 30); g.strokeRect(112, 200, 26, 30); [130, 170, 210, 250].forEach(y => btn(108, y)); line([20, 205], [48, 205]); line([152, 205], [180, 205]); }
+  if (it.s === 'shirt') { line([100, 80], [100, 250]); line([86, 56], [100, 80], [114, 56]); g.strokeRect(62, 96, 22, 24); g.strokeRect(116, 96, 22, 24); [96, 130, 164, 198, 232].forEach(y => btn(104, y)); line([48, 244], [152, 244]); }
+  if (it.s === 'dress') { line([64, 120], [136, 120]); for (let x = 70; x < 135; x += 9) line([x, 122], [x - (100 - x) * .9, 296]); line([84, 58], [100, 74], [116, 58]); }
+  if (it.s === 'knit') { g.setLineDash([]); g.strokeStyle = 'rgba(0,0,0,.14)'; for (let x = 54; x < 150; x += 8) { for (let y = 70; y < 236; y += 8) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 4, y + 6); g.lineTo(x + 8, y); g.stroke(); } }
+    g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(50, 230, 100, 16); g.fillRect(12, 192, 26, 10); g.fillRect(162, 192, 26, 10); }
+  if (it.s === 'trouser') { g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(56, 60, 88, 14); line([100, 74], [100, 140]); line([72, 80], [66, 300]); line([128, 80], [134, 300]); line([62, 74], [76, 104]); line([138, 74], [124, 104]); }
+  /* soft shading toward the edges and hem */
+  const gr = g.createLinearGradient(0, 0, 200, 0); gr.addColorStop(0, 'rgba(0,0,0,.18)'); gr.addColorStop(.22, 'rgba(0,0,0,0)'); gr.addColorStop(.78, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.2)'); g.fillStyle = gr; g.fillRect(0, 0, 200, 320);
+  g.restore(); const map = new T.CanvasTexture(B.c); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8; return { map, alpha }; }
+function clothGeo() { const g = new T.PlaneGeometry(GW, GH, 60, 90); g.translate(0, -GH / 2 + 28 * S, 0); const pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), drop = Math.min(1, Math.max(0, -y / 2.6)); /* folds grow toward the hem, the body bulges forward */
+    const z = Math.sin(x * 7.5 + 1.3) * .05 * drop + Math.sin(x * 15) * .018 * drop + Math.cos(x / (GW / 2) * Math.PI / 2) * .12 * Math.min(1, -y * 1.4); pos.setZ(i, z); }
+  g.computeVertexNormals(); return g; }
+const hangerGeo = (() => { const g = new T.Group(); const hook = new T.Mesh(new T.TorusGeometry(.09, .012, 8, 24, Math.PI * 1.4), brass); hook.position.y = .2; hook.rotation.z = -.6; g.add(hook);
+  const stem = new T.Mesh(new T.CylinderGeometry(.012, .012, .12, 8), brass); stem.position.y = .06; g.add(stem);
+  const arm = new T.Mesh(new T.CylinderGeometry(.022, .022, 1.05, 12).rotateZ(Math.PI / 2), oak); arm.position.y = -.26; g.add(arm);
+  for (const s of [-1, 1]) { const a = new T.Mesh(new T.CylinderGeometry(.022, .022, .62, 12), oak); a.position.set(s * .26, -.13, 0); a.rotation.z = s * 1.08; g.add(a); } return g; })();
+const rail = new T.Group(); scene.add(rail); const items = [];
+P.forEach((it, i) => { const holder = new T.Group(); holder.position.set((i - (P.length - 1) / 2) * SP, RAILY - .1, 0); rail.add(holder);
+  const hanger = hangerGeo.clone(); hanger.traverse(o => { if (o.isMesh) o.castShadow = true; }); holder.add(hanger);
+  const tx = clothTex(it);
+  const mat = new T.MeshPhysicalMaterial({ color: DYE[it.dyes[0]], map: tx.map, alphaMap: tx.alpha, alphaTest: .5, side: T.DoubleSide, roughness: .9, sheen: 1, sheenRoughness: .5, sheenColor: 0xfff0dc, transparent: true });
+  const cloth = new T.Mesh(clothGeo(), mat); cloth.castShadow = true; cloth.receiveShadow = true; cloth.userData.i = i;
+  cloth.customDepthMaterial = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, alphaMap: tx.alpha, alphaTest: .5 });
+  const swing = new T.Group(); swing.add(cloth); holder.add(swing); cloth.position.y = -.02;
+  items.push({ ...it, holder, swing, cloth, mat, dye: it.dyes[0], vel: 0, ang: 0, k: 0, gone: false, want: new T.Color(DYE[it.dyes[0]]) }); });
+/* paper bag */
+const bagG = new T.Group(); { const kraft = new T.MeshStandardMaterial({ color: 0xc7a57a, roughness: .9, side: T.DoubleSide }); const w = 1.1, h = 1.3, d = .55;
+  for (const [sx, sz, rx, ry, px, pz] of [[w, h, 0, 0, 0, d / 2], [w, h, 0, 0, 0, -d / 2], [d, h, 0, Math.PI / 2, w / 2, 0], [d, h, 0, Math.PI / 2, -w / 2, 0]]) { const m = new T.Mesh(new T.PlaneGeometry(sx, sz), kraft); m.rotation.set(rx, ry, 0); m.position.set(px, h / 2, pz); m.castShadow = true; bagG.add(m); }
+  const base = new T.Mesh(new T.PlaneGeometry(w, d).rotateX(-Math.PI / 2), kraft); base.position.y = .01; bagG.add(base);
+  for (const z of [d / 2, -d / 2]) { const hd = new T.Mesh(new T.TorusGeometry(.2, .015, 8, 24, Math.PI), new T.MeshStandardMaterial({ color: 0x3a2a1e })); hd.position.set(0, h, z); bagG.add(hd); }
+  const label = new T.Mesh(new T.PlaneGeometry(.6, .18), new T.MeshBasicMaterial({ color: 0x211f1c })); label.position.set(0, .8, d / 2 + .002); bagG.add(label); }
+scene.add(bagG); let bagY = -2, bagGoal = -2;
+
+/* ---------- state ---------- */
+let focus = 2, railX = 0, sel = -1, size = 'M', count = 0, hover = -1; const flights = [];
+const camFor = () => portrait() ? { p: new T.Vector3(0, 2.3, 12.6), t: new T.Vector3(0, 2.15, 0) } : { p: new T.Vector3(0, 2.25, 8.6), t: new T.Vector3(0, 1.5, 0) };
+function bagSpot() { return portrait() ? new T.Vector3(1.4, 0, 2.2) : new T.Vector3(3.4, 0, 1.8); }
+function frontSpot() { return portrait() ? new T.Vector3(0, 4.3, .4) : new T.Vector3(-1.7, 2.75, .7); }
+function render() { const it = items[sel]; if (!it) return; $('dn').textContent = it.n; $('dp').textContent = it.p + ' · ' + it.dye; $('dd').textContent = it.d;
+  $('dyes').innerHTML = it.dyes.map(d => `<button type="button" aria-label="${d}" title="${d}" aria-pressed="${d === it.dye}" style="background:${DYE[d]}" data-d="${d}"></button>`).join('');
+  $('sizes').innerHTML = ['S', 'M', 'L'].map(s => `<button type="button" aria-pressed="${s === size}" data-s="${s}">${s}</button>`).join(''); $('fit').textContent = 'Fit: ' + it.fit[size] + '.'; }
+function open(i, push = true) { if (items[i].gone) return; sel = i; focus = i; render(); $('detail').classList.add('on'); $('title').style.opacity = 0; $('nav').style.opacity = 0; $('nav').style.pointerEvents = 'none'; bagGoal = 0; if (push) history.pushState({ i }, '', '#' + i); }
+function close(push = true) { sel = -1; $('detail').classList.remove('on'); $('title').style.opacity = 1; $('nav').style.opacity = 1; $('nav').style.pointerEvents = 'auto'; bagGoal = count ? 0 : -2; if (push) history.pushState({}, '', '#'); }
+function nudge(d) { let n = focus; do { n = (n + d + items.length) % items.length; } while (items[n].gone && n !== focus); focus = n; items.forEach(x => x.vel += d * .9); }
+$('prev').onclick = () => nudge(-1); $('next').onclick = () => nudge(1); $('pick').onclick = () => open(focus); $('back').onclick = () => close();
+$('dyes').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const it = items[sel]; it.dye = b.dataset.d; it.want.set(DYE[it.dye]); render(); });
+$('sizes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { size = b.dataset.s; render(); } });
+$('add').onclick = () => { const it = items[sel]; if (!it) return; it.gone = true; flights.push({ it, k: 0, from: it.swing.getWorldPosition(new T.Vector3()) }); close(); bagGoal = 0; };
+addEventListener('popstate', () => { const m = location.hash.match(/^#(\d)$/); m && !items[+m[1]].gone ? open(+m[1], false) : close(false); });
+addEventListener('keydown', e => { if (sel < 0 && e.key === 'ArrowLeft') nudge(-1); if (sel < 0 && e.key === 'ArrowRight') nudge(1); if (e.key === 'Escape' && sel >= 0) close(); });
+/* pointer: drag slides the rail, tap picks */
+const cv = $('c'), ray = new T.Raycaster(), m2 = new T.Vector2(); let drag = null;
+const pick = (x, y) => { m2.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); ray.setFromCamera(m2, cam); const h = ray.intersectObjects(items.filter(t => !t.gone).map(t => t.cloth))[0]; return h ? h.object.userData.i : -1; };
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, f: focus, moved: false }; });
+cv.addEventListener('pointermove', e => { if (drag) { const dx = e.clientX - drag.x; if (Math.abs(dx) > 8) drag.moved = true; if (drag.moved && sel < 0) { const step = Math.round(-dx / 120); const n = T.MathUtils.clamp(drag.f + step, 0, items.length - 1); if (n !== focus) { items.forEach(x => x.vel += (n - focus) * .7); focus = n; } } return; }
+  if (e.pointerType === 'mouse') { const h = sel < 0 ? pick(e.clientX, e.clientY) : -1; if (h !== hover) { if (h >= 0) items[h].vel += .25; hover = h; } cv.classList.toggle('hit', h >= 0); } });
+cv.addEventListener('pointerup', e => { const d = drag; drag = null; if (!d || d.moved) return; const h = pick(e.clientX, e.clientY); if (h >= 0 && sel < 0) { if (h === focus) open(h); else { items.forEach(x => x.vel += (h - focus) * .5); focus = h; } } });
+function resize() { r.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 2)); r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const ease = x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2, tmp = new T.Vector3(); let last = performance.now(), born = last, mx = 0;
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mx = e.clientX / innerWidth - .5; });
+function frame(now) { requestAnimationFrame(frame); if (document.hidden) return; const dt = Math.min(.05, (now - last) / 1000); last = now; const lam = s => 1 - Math.exp(-dt * s);
+  const c = camFor(), intro = still ? 1 : Math.min(1, (now - born) / 2200), io = 1 - (1 - intro) ** 3;
+  cam.position.set(c.p.x + mx * .6, c.p.y + (1 - io) * 1.5, c.p.z + (1 - io) * 4); cam.lookAt(c.t);
+  /* rail slides so the focused piece sits at the centre (left of centre when a panel is open on desktop) */
+  railX += ((-(focus - (P.length - 1) / 2) * SP) - railX) * lam(still ? 99 : 5); rail.position.x = railX;
+  items.forEach((it, i) => { /* damped spring swing */ const acc = -it.ang * 30 - it.vel * 4; it.vel += acc * dt; it.ang += it.vel * dt; if (still) it.ang = it.vel = 0; it.swing.rotation.z = it.ang * .18; it.swing.rotation.y = Math.sin(now / 1400 + i) * .06 * (still ? 0 : 1);
+    it.mat.color.lerp(it.want, lam(5));
+    const goal = sel === i ? 1 : 0; it.k += (goal - it.k) * lam(still ? 99 : 4); const e = ease(Math.min(1, Math.max(0, it.k)));
+    const home = new T.Vector3(0, -.02, 0); /* local in the swing group */
+    if (it.gone) { it.cloth.visible = false; return; } it.cloth.visible = true;
+    if (e > .001) { const fs = frontSpot(); const local = it.swing.worldToLocal(fs.clone()); tmp.copy(home).lerp(local, e); tmp.y += Math.sin(e * Math.PI) * .5; it.cloth.position.copy(tmp); it.cloth.rotation.y = e * (Math.sin(now / 1600) * .35); it.cloth.scale.setScalar(1 + e * .08); }
+    else { it.cloth.position.copy(home); it.cloth.rotation.y = 0; it.cloth.scale.setScalar(1); }
+    it.mat.opacity = sel >= 0 && sel !== i ? .22 + (1 - Math.max(...items.map(x => x.k))) * .78 : 1; it.mat.depthWrite = it.mat.opacity > .9; });
+  /* bag slides up from below */
+  bagY += (bagGoal - bagY) * lam(5); const bs = bagSpot(); bagG.position.set(bs.x, bagY, bs.z); bagG.rotation.y = -.35;
+  /* flights into the bag: fast away, slow at the top, fast down */
+  for (let f = flights.length - 1; f >= 0; f--) { const fl = flights[f]; fl.k += dt / (still ? .01 : .95); const e = Math.min(1, fl.k); if (!fl.mesh) { fl.mesh = fl.it.cloth.clone(); fl.mesh.material = fl.it.mat.clone(); fl.mesh.material.opacity = 1; scene.add(fl.mesh); fl.mesh.visible = true; }
+    const top = bs.clone().add(new T.Vector3(0, 1.3, 0)); const mid = fl.from.clone().lerp(top, .5).add(new T.Vector3(0, 1.4, 0)); const q = new T.QuadraticBezierCurve3(fl.from, mid, top.clone().add(new T.Vector3(0, -.2, 0)));
+    q.getPoint(e < .5 ? e * e * 2 : 1 - (1 - e) * (1 - e) * 2 + 0, fl.mesh.position); fl.mesh.scale.setScalar(1.2 - e * .75); fl.mesh.rotation.z = e * .8;
+    if (fl.k >= 1) { scene.remove(fl.mesh); flights.splice(f, 1); count++; $('count').textContent = count; $('count').classList.add('pop'); setTimeout(() => $('count').classList.remove('pop'), 350); } }
+  r.render(scene, cam); }
+requestAnimationFrame(frame);
+const m0 = location.hash.match(/^#(\d)$/); if (m0) open(+m0[1], false);
+</script>
+</body></html>

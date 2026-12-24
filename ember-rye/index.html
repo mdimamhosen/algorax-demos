@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ember &amp; Rye · Sit at the table before you book it</title>
+<meta name="description" content="A restaurant booking site in 3D: see which tables are free, sit at one and see the view from your chair, then hold it. A fictional demo by AlgoraX.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#140e0a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23140e0a'/%3E%3Cpath d='M32 12c6 10 12 14 12 24a12 12 0 0 1-24 0c0-6 4-9 6-14 2 4 4 5 6 5-2-6-2-10 0-15z' fill='%23f2913f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#140e0a;--rye:#f1e4cb;--dim:#c2ad8c;--ember:#f2913f;--line:#f1e4cb33;--pad:clamp(16px,2.6vw,40px);
+ --display:"Cormorant Garamond",Georgia,serif;--body:Karla,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--rye);font:500 15.5px/1.45 var(--body)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas.hit{cursor:pointer}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(#140e0ad9,transparent 22%,transparent 55%,#140e0af2)}
+header,footer{position:fixed;left:0;right:0;z-index:2;padding:var(--pad);display:flex;justify-content:space-between;gap:20px;pointer-events:none}
+header{top:0;align-items:flex-start}footer{bottom:0;align-items:flex-end;padding-bottom:max(var(--pad),env(safe-area-inset-bottom))}
+header>*,footer button,footer select,footer a,footer .seg{pointer-events:auto}
+.brand{font:600 30px/1 var(--display);letter-spacing:.01em}
+.brand small{display:block;font:500 13px/1.4 var(--body);color:var(--dim);margin-top:6px;letter-spacing:0}
+.meta{text-align:right;color:var(--dim);font-size:13.5px;max-width:30ch}.meta a{color:var(--rye)}
+h1{font:600 clamp(46px,6.6vw,100px)/.9 var(--display);letter-spacing:-.01em;text-wrap:balance;max-width:12ch}
+h1 i{font-weight:500;color:var(--ember)}
+.where p{color:var(--dim);margin-top:12px;max-width:42ch}
+.acts{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.seg{display:flex;background:#140e0acc;border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{border:0;min-height:40px;padding:0 14px;background:transparent}
+.seg button[aria-pressed=true]{background:var(--rye);color:var(--ink)}
+.seg span{align-self:center;padding:0 10px 0 8px;color:var(--dim);font-size:13px}
+button{font:700 15px/1 var(--body);min-height:48px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:#140e0acc;color:var(--rye);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+button:hover{background:var(--rye);color:var(--ink)}
+button.go{background:var(--ember);border-color:var(--ember);color:var(--ink)}button.go:hover{background:var(--rye);border-color:var(--rye)}
+:focus-visible{outline:3px solid var(--ember);outline-offset:3px}
+[hidden]{display:none!important}
+#list{background:var(--ink);color:var(--rye);font:500 15px var(--body);min-height:48px;border:1px solid var(--line);border-radius:999px;padding:0 14px;max-width:240px}
+#tip{position:fixed;left:0;top:0;z-index:3;pointer-events:none;background:var(--rye);color:var(--ink);padding:9px 13px;border-radius:8px;font-weight:700;opacity:0;transition:opacity .15s;white-space:nowrap}
+#tip span{font-weight:500;opacity:.75;margin-left:8px}
+dialog{margin:auto;border:0;background:none;color:var(--ink);padding:16px;max-width:min(640px,100vw)}
+dialog::backdrop{background:#140e0ab8;backdrop-filter:blur(10px)}
+.card{background:var(--rye);border-radius:14px;padding:28px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(#f2913f,#f2913f00 70%);opacity:.5}
+dialog[open] .card{animation:in .7s cubic-bezier(.16,1,.3,1)}
+@keyframes in{from{transform:translateY(50px) rotate(-2deg);opacity:0}}
+.card h2{font:600 44px/.95 var(--display)}
+.card dl{display:flex;flex-wrap:wrap;gap:22px;margin-top:22px}.card dt{font-size:13px;opacity:.7}.card dd{margin:0;font:600 30px/1 var(--display)}
+.card p{margin-top:16px;color:#5a4634}
+.tacts{display:flex;gap:10px;margin-top:14px}
+.tacts button{background:var(--ink)}
+.tacts .go{background:var(--ember)}
+.algo{position:fixed;z-index:2;left:50%;transform:translateX(-50%);top:calc(var(--pad) + 4px);font-size:12.5px;color:var(--dim);pointer-events:auto}
+@media(max-width:760px){footer{flex-direction:column;align-items:stretch;gap:14px}.acts{align-items:stretch}.row{justify-content:stretch}.row>*{flex:1}#list{max-width:none}
+ .meta{display:none}.algo{display:none}h1{font-size:44px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="3D model of the dining room. The table menu below does the same job."></canvas>
+<header><div class="brand">Ember &amp; Rye<small>Wood-fired kitchen by the canal</small></div><div class="meta">Saturday dinner. Free tables have a lit candle.<br><a href="#menu" id="menuLink">Tonight's menu</a></div></header>
+<a class="algo" href="https://algorax.onrender.com" target="_blank" rel="noopener">Fictional restaurant · demo by AlgoraX</a>
+<footer>
+  <div class="where" aria-live="polite"><h1 id="title">Sit at the table <i>before</i> you book it.</h1><p id="sub">Tap a table with a lit candle, or use the menu. You'll see the room from that chair.</p></div>
+  <div class="acts">
+    <div class="row" id="filters">
+      <div class="seg" id="size" role="group" aria-label="Guests"><span>Guests</span><button aria-pressed="true" data-v="2">2</button><button aria-pressed="false" data-v="4">4</button><button aria-pressed="false" data-v="6">6</button></div>
+      <div class="seg" id="time" role="group" aria-label="Time"><button aria-pressed="false" data-v="0">6:00</button><button aria-pressed="true" data-v="1">7:30</button><button aria-pressed="false" data-v="2">9:00</button></div>
+    </div>
+    <div class="row"><button id="back" hidden>Back to the room</button><select id="list" aria-label="Choose a table"></select><button id="next" class="go" hidden></button></div>
+  </div>
+</footer>
+<div id="tip" aria-hidden="true"></div>
+<dialog id="dlg" aria-label="Your table"><div class="card"><h2 id="dN"></h2>
+  <dl><div><dt>Table</dt><dd id="dT"></dd></div><div><dt>Guests</dt><dd id="dG"></dd></div><div><dt>Saturday</dt><dd id="dH"></dd></div></dl>
+  <p id="dP"></p></div>
+  <div class="tacts"><button class="go" id="hold">Hold for 10 minutes</button><button id="close">Keep looking</button></div></dialog>
+<dialog id="menu" aria-label="Tonight's menu"><div class="card"><h2>Tonight's fire</h2>
+  <p>Ember-roasted leeks, hazelnut, rye crumb · £9<br>Flatbread from the fire, whipped feta, chilli honey · £7<br>Charred hispi cabbage, smoked almond · £12<br>Hanger steak, bone-marrow butter · £26<br>Whole grilled bream, salsa verde · £24<br>Rye toffee pudding, cultured cream · £8</p>
+  <p style="font-size:13px">Ember &amp; Rye is fictional; dishes and prices are examples. AlgoraX builds booking sites and table plans for restaurants. <a href="https://algorax.onrender.com/#contact" target="_blank" rel="noopener">Talk to AlgoraX</a></p></div>
+  <div class="tacts"><button id="menuClose">Close</button></div></dialog>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches, portrait = () => innerWidth / innerHeight < .9;
+const TIMES = ['6:00 pm', '7:30 pm', '9:00 pm'];
+/* ---------- TABLES: x/z in metres, view = what you face from the chair ---------- */
+const TABLES = [
+ { id: 'F1', x: -3, z: -2.6, seats: 2, shape: 'sq', name: 'Fireside two', view: 'fire', note: 'Right by the flames. Warm and lively, the best seat for watching the chefs.' },
+ { id: 'F2', x: 3, z: -2.6, seats: 2, shape: 'sq', name: 'Fireside two', view: 'fire', note: 'The other side of the fire, a little quieter.' },
+ { id: 'W1', x: -7.4, z: -1.2, seats: 2, shape: 'rd', name: 'Canal window', view: 'canal', note: 'Quiet, by the water. The lamps on the towpath come on at dusk.' },
+ { id: 'W2', x: -7.2, z: 3.2, seats: 4, shape: 'rd', name: 'Canal round', view: 'canal', note: 'A round table for four with the widest view of the canal.' },
+ { id: 'C1', x: -2.4, z: 1.6, seats: 4, shape: 'rect', name: 'Centre four', view: 'fire', note: 'In the middle of the room. Good for a busy, loud night out.' },
+ { id: 'C2', x: 2.4, z: 1.6, seats: 4, shape: 'rect', name: 'Centre four', view: 'bakery', note: 'Near the bakery counter. It smells of warm rye.' },
+ { id: 'B1', x: 7.2, z: -1.4, seats: 6, shape: 'long', name: 'Leather booth', view: 'fire', note: 'A half-hidden booth for six. Made for birthdays.' },
+ { id: 'K1', x: 0, z: 4.6, seats: 6, shape: 'long', name: 'Kitchen table', view: 'fire', note: 'Six seats facing the pass. The chef sends out an extra course.' } ];
+const BUSY = [['F2', 'C2', 'W2'], ['F1', 'W2', 'B1', 'C1'], ['W1', 'K1', 'C1']];
+const VIEWS = { fire: new T.Vector3(0, .55, -6.2), canal: new T.Vector3(-11, .7, 1), bakery: new T.Vector3(7, .5, 5.2) };
+
+let renderer;
+try { renderer = new T.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' }); } catch { $('sub').textContent = '3D is off in this browser. Use the table menu.'; }
+const scene = new T.Scene(); scene.background = new T.Color(0x140e0a); scene.fog = new T.Fog(0x140e0a, 30, 70);
+const cam = new T.PerspectiveCamera(40, 1, .1, 200);
+if (renderer) { renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15; renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+  scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .18; }
+scene.add(new T.HemisphereLight(0xffd9b0, 0x1a0f08, .35));
+const key = new T.DirectionalLight(0xffc98f, 1.1); key.position.set(6, 14, 8); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -14, right: 14, top: 12, bottom: -12 }); key.shadow.bias = -.0005; scene.add(key);
+const fire = new T.PointLight(0xff8a3a, 60, 22, 1.6); fire.position.set(0, 1.6, -5.6); scene.add(fire);
+const blue = new T.DirectionalLight(0x6f9bc4, .55); blue.position.set(-14, 4, 0); scene.add(blue);
+
+/* painted textures: no image files */
+function tex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...rep); } return t; }
+const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
+const planks = tex(1024, 1024, (g, w, h) => { for (let i = 0; i < 16; i++) { const l = 38 + rnd() * 10; g.fillStyle = `hsl(24,${38 + rnd() * 10}%,${l * .55}%)`; g.fillRect(0, i * 64, w, 64);
+  for (let k = 0; k < 40; k++) { g.strokeStyle = `rgba(20,10,4,${.05 + rnd() * .08})`; g.beginPath(); const y = i * 64 + rnd() * 64; g.moveTo(0, y); g.bezierCurveTo(w * .3, y + rnd() * 6 - 3, w * .7, y + rnd() * 6 - 3, w, y); g.stroke(); }
+  g.fillStyle = '#0d0703'; g.fillRect(0, i * 64, w, 2); const off = rnd() * w; g.fillRect(off, i * 64, 2, 64); } }, [3, 3]);
+const brick = tex(512, 512, (g, w, h) => { g.fillStyle = '#2a1712'; g.fillRect(0, 0, w, h); for (let r = 0; r < 16; r++) for (let c = 0; c < 8; c++) { g.fillStyle = `hsl(${10 + rnd() * 10},${35 + rnd() * 15}%,${20 + rnd() * 10}%)`; g.fillRect(c * 64 + (r % 2) * 32 + 2, r * 32 + 2, 60, 28); } }, [4, 1]);
+const M = { floor: new T.MeshStandardMaterial({ map: planks, roughness: .55, metalness: 0 }), wall: new T.MeshStandardMaterial({ map: brick, roughness: .9 }),
+  wood: new T.MeshPhysicalMaterial({ color: 0x5a3420, roughness: .38, clearcoat: .5, clearcoatRoughness: .3 }), leather: new T.MeshPhysicalMaterial({ color: 0x5b2617, roughness: .5, sheen: .6, sheenColor: 0xff9a6a }),
+  chair: new T.MeshStandardMaterial({ color: 0x2b1a10, roughness: .6 }), linen: new T.MeshStandardMaterial({ color: 0xf1e4cb, roughness: .9 }), plate: new T.MeshPhysicalMaterial({ color: 0xffffff, roughness: .15, clearcoat: 1 }),
+  brass: new T.MeshStandardMaterial({ color: 0xc8954b, roughness: .3, metalness: 1 }), steel: new T.MeshStandardMaterial({ color: 0x3a3330, roughness: .4, metalness: .8 }) };
+const add = (geo, mat, x, y, z, o = {}) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = o.cast ?? true; m.receiveShadow = true; if (o.ry) m.rotation.y = o.ry; scene.add(m); return m; };
+/* room */
+add(new T.PlaneGeometry(26, 18).rotateX(-Math.PI / 2), M.floor, 0, 0, 0, { cast: false });
+add(new T.BoxGeometry(26, 3.4, .4), M.wall, 0, 1.7, -7.2);
+add(new T.BoxGeometry(.4, 3.4, 18), M.wall, 12.2, 1.7, 0);
+/* canal windows: glowing panes on the left wall, mullions in front */
+const dusk = tex(256, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#203a5c'); gr.addColorStop(.55, '#5b6f8e'); gr.addColorStop(.62, '#c48a5a'); gr.addColorStop(.7, '#1c2a3a'); gr.addColorStop(1, '#0d1620'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 10; i++) { g.fillStyle = `rgba(255,200,120,${.4 + rnd() * .5})`; g.beginPath(); g.arc(rnd() * w, h * .64 + rnd() * 20, 2 + rnd() * 3, 0, 7); g.fill(); } });
+for (let i = 0; i < 4; i++) { const z = -5 + i * 3.6; add(new T.PlaneGeometry(2.6, 2.6).rotateY(Math.PI / 2), new T.MeshBasicMaterial({ map: dusk, fog: false }), -12.1, 1.7, z, { cast: false });
+  add(new T.BoxGeometry(.25, 3.4, .5), M.wall, -12.2, 1.7, z - 1.55); }
+add(new T.BoxGeometry(.25, 3.4, .5), M.wall, -12.2, 1.7, 9.2); add(new T.BoxGeometry(.3, .4, 18), M.wall, -12.2, .2, 0); add(new T.BoxGeometry(.3, .35, 18), M.wall, -12.2, 3.2, 0);
+/* open fire and kitchen pass */
+add(new T.BoxGeometry(5.4, 1, 1.6), M.steel, 0, .5, -6.1); add(new T.BoxGeometry(5.8, .1, 1.9), M.wood, 0, 1.05, -6.1);
+const hood = add(new T.CylinderGeometry(.9, 2.2, 1.4, 4, 1, true).rotateY(Math.PI / 4), M.steel, 0, 2.7, -6.1); hood.material.side = T.DoubleSide;
+const glow = tex(128, 128, (g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, '#fff6dc'); r.addColorStop(.18, '#ffc069'); r.addColorStop(.45, '#ff7a2a55'); r.addColorStop(1, '#0000'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+const flames = []; for (let i = 0; i < 9; i++) { const s = new T.Sprite(new T.SpriteMaterial({ map: glow, blending: T.AdditiveBlending, depthWrite: false, fog: false })); s.position.set(-1.6 + i * .4, 1.35, -6.1); s.userData.p = rnd() * 6; scene.add(s); flames.push(s); }
+/* bakery counter */
+add(new T.BoxGeometry(4.2, 1.05, 1.1), M.wood, 7.4, .52, 5.6); for (let i = 0; i < 6; i++) add(new T.SphereGeometry(.22, 20, 12).scale(1.4, .7, 1), new T.MeshStandardMaterial({ color: 0x8a5a2e, roughness: .8 }), 6 + i * .55, 1.18, 5.6);
+/* pendant lamps over the centre */
+for (const [x, z] of [[-2.4, 1.6], [2.4, 1.6], [0, 4.6]]) { add(new T.CylinderGeometry(.01, .01, 1.4), M.steel, x, 3.1, z, { cast: false }); add(new T.SphereGeometry(.22, 24, 16, 0, 7, 0, 1.6), M.brass, x, 2.4, z, { cast: false });
+  const s = new T.Sprite(new T.SpriteMaterial({ map: glow, blending: T.AdditiveBlending, depthWrite: false, opacity: .7 })); s.scale.setScalar(1.6); s.position.set(x, 2.28, z); scene.add(s); }
+
+/* tables */
+const tops = [];
+TABLES.forEach(t => { const g = new T.Group(); g.position.set(t.x, 0, t.z); scene.add(g); t.g = g;
+  const W = t.shape === 'long' ? 3 : t.shape === 'rect' ? 1.8 : t.shape === 'sq' ? 1 : 0, R = t.shape === 'rd' ? (t.seats > 2 ? .75 : .5) : 0;
+  const topGeo = R ? new T.CylinderGeometry(R, R, .07, 48) : new T.BoxGeometry(W, .07, t.shape === 'long' ? 1.1 : 1, 1, 1, 1);
+  const top = new T.Mesh(topGeo, M.wood.clone()); top.position.y = .76; top.castShadow = top.receiveShadow = true; top.userData = t; g.add(top); tops.push(top); t.top = top;
+  const leg = new T.Mesh(new T.CylinderGeometry(.05, .08, .74, 12), M.chair); leg.position.y = .37; g.add(leg);
+  /* chairs around it */
+  t.chairs = [];
+  for (let i = 0; i < t.seats; i++) { let cx, cz, ry;
+    if (R) { const a = i / t.seats * Math.PI * 2 + Math.PI / 2; cx = Math.cos(a) * (R + .45); cz = Math.sin(a) * (R + .45); ry = -a - Math.PI / 2; }
+    else { const per = t.seats / 2, side = i < per ? -1 : 1, k = i % per; cx = (per === 1 ? 0 : -W / 2 + W / per * (k + .5)); cz = side * ((t.shape === 'long' ? 1.1 : 1) / 2 + .42); ry = side < 0 ? 0 : Math.PI; }
+    const c = new T.Group(); c.position.set(cx, 0, cz); c.rotation.y = ry; g.add(c);
+    const seatMat = t.shape === 'long' ? M.leather : M.chair;
+    const s = new T.Mesh(new T.BoxGeometry(.46, .06, .46), seatMat); s.position.y = .46; s.castShadow = true; c.add(s);
+    const b = new T.Mesh(new T.BoxGeometry(.46, .55, .06), seatMat); b.position.set(0, .74, -.22); b.castShadow = true; c.add(b);
+    for (const [lx, lz] of [[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2]]) { const l = new T.Mesh(new T.CylinderGeometry(.02, .02, .46, 6), M.chair); l.position.set(lx, .23, lz); c.add(l); }
+    t.chairs.push(c); }
+  /* candle: lit = free */
+  const cdl = new T.Mesh(new T.CylinderGeometry(.04, .04, .14, 16), M.linen); cdl.position.y = .87; g.add(cdl);
+  const f = new T.Sprite(new T.SpriteMaterial({ map: glow, blending: T.AdditiveBlending, depthWrite: false })); f.position.y = 1.0; f.scale.setScalar(.9); g.add(f); t.flame = f;
+  /* plates: "reserved" setting when taken */
+  const plates = new T.Group(); for (const c of t.chairs) { const p = new T.Mesh(new T.CylinderGeometry(.14, .12, .02, 32), M.plate); const v = c.position.clone().multiplyScalar(.62); p.position.set(v.x, .81, v.z); plates.add(p); } g.add(plates); t.plates = plates; });
+
+/* ---------- state ---------- */
+let size = 2, slot = 1, st = { view: 'room' }, tween = null, yaw = 0, pitch = 0, drag = null, hover = null, intro = still ? 1 : 0;
+const eye = new T.Vector3(), look = new T.Vector3();
+const free = t => t.seats >= size && t.seats <= size + 2 && !BUSY[slot].includes(t.id);
+function shot(s) {
+  if (s.view === 'room') { const k = portrait() ? 1.75 : 1; return { p: new T.Vector3(0, 15.5 * k, 15 * k), t: new T.Vector3(0, 0, portrait() ? 1.2 : .6), f: 40 }; }
+  const t = TABLES.find(x => x.id === s.id), view = VIEWS[t.view];
+  /* the chair that faces the view best */
+  let best = t.chairs[0], bd = -9; const wp = new T.Vector3();
+  t.chairs.forEach(c => { c.getWorldPosition(wp); const toV = view.clone().sub(wp).setY(0).normalize(), toT = new T.Vector3(t.x, 0, t.z).sub(wp).setY(0).normalize(); const d = toV.dot(toT); if (d > bd) { bd = d; best = c; } });
+  best.getWorldPosition(wp); return { p: wp.clone().add(new T.Vector3(0, 1.22, 0)), t: view.clone(), f: portrait() ? 64 : 52, chair: best };
+}
+function paintTables() { TABLES.forEach(t => { const f = free(t); t.flame.visible = f; t.plates.visible = !f; t.top.material.color.setHex(f ? 0x6b3d24 : 0x2d1b11); t.top.material.emissive.setHex(hover === t && f ? 0x3a1a06 : 0); }); }
+function paint() {
+  const t = TABLES.find(x => x.id === st.id), v = st.view;
+  if (v === 'room') { $('title').innerHTML = 'Sit at the table <i>before</i> you book it.'; $('sub').textContent = `${TABLES.filter(free).length} tables free for ${size} at ${TIMES[slot]}. Tap one with a lit candle, or use the menu.`; }
+  else { $('title').textContent = t.name; $('sub').textContent = t.note + ' Drag to look around.'; }
+  $('back').hidden = v === 'room'; $('next').hidden = v === 'room'; $('list').hidden = v !== 'room'; $('filters').hidden = v !== 'room';
+  if (t) $('next').textContent = 'Hold this table';
+  $('list').innerHTML = ''; $('list').append(new Option('Table menu', '', true, true)); TABLES.filter(free).forEach(x => $('list').append(new Option(`${x.name} (${x.id}), up to ${x.seats}`, x.id)));
+  paintTables();
+}
+let hiddenChair = null;
+function go(next, push = true) {
+  if (hiddenChair) { hiddenChair.visible = true; hiddenChair = null; }
+  st = next; const to = shot(st); yaw = pitch = 0; $('tip').style.opacity = 0;
+  if (push) history.pushState(st, '', st.view === 'room' ? '#' : '#' + st.id);
+  paint();
+  const mid = eye.clone().lerp(to.p, .5); mid.y += Math.min(6, eye.distanceTo(to.p) * .25);
+  if (to.chair) { hiddenChair = to.chair; to.chair.visible = false; }
+  tween = { k: 0, d: still ? .001 : st.view === 'table' ? 1.9 : 1.5, curve: new T.QuadraticBezierCurve3(eye.clone(), mid, to.p), t0: look.clone(), t1: to.t, f0: cam.fov, f1: to.f };
+}
+/* picking */
+const ray = new T.Raycaster(), m2 = new T.Vector2();
+function pick(x, y) { if (st.view !== 'room') return null; m2.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); ray.setFromCamera(m2, cam); const h = ray.intersectObjects(tops)[0]; return h ? h.object.userData : null; }
+const cv = $('c');
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw, pitch, moved: false }; try { cv.setPointerCapture(e.pointerId); } catch {} });
+cv.addEventListener('pointermove', e => {
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.hypot(dx, dy) > 6) drag.moved = true; if (drag.moved) { const lim = st.view === 'table' ? 1.4 : .5; yaw = T.MathUtils.clamp(drag.yaw + dx * .003, -lim, lim); pitch = T.MathUtils.clamp(drag.pitch + dy * .002, -.3, .35); } return; }
+  if (tween || e.pointerType === 'touch') return;
+  const t = pick(e.clientX, e.clientY); if (t !== hover) { hover = t; paintTables(); }
+  cv.classList.toggle('hit', !!(t && free(t))); const tip = $('tip'); tip.style.opacity = t ? 1 : 0;
+  if (t) { tip.replaceChildren(t.name, Object.assign(document.createElement('span'), { textContent: free(t) ? `up to ${t.seats} · free` : 'taken at this time' })); tip.style.transform = `translate(${Math.min(e.clientX + 16, innerWidth - tip.offsetWidth - 12)}px,${Math.max(e.clientY - 52, 12)}px)`; }
+});
+cv.addEventListener('pointerup', e => { const d = drag; drag = null; if (!d || d.moved || tween) return; const t = pick(e.clientX, e.clientY); if (t && free(t)) go({ view: 'table', id: t.id }); });
+cv.addEventListener('pointerleave', () => { if (!drag) { hover = null; paintTables(); $('tip').style.opacity = 0; } });
+function seg(id, cb) { $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); cb(+b.dataset.v); paint(); }); }
+seg('size', v => size = v); seg('time', v => slot = v);
+$('list').onchange = e => e.target.value && go({ view: 'table', id: e.target.value });
+$('back').onclick = () => go({ view: 'room' });
+$('next').onclick = () => { const t = TABLES.find(x => x.id === st.id); $('dN').textContent = t.name; $('dT').textContent = t.id; $('dG').textContent = Math.max(size, 2); $('dH').textContent = TIMES[slot];
+  $('dP').textContent = 'In a real booking you get a text with a link to change or cancel. Demo only: nothing is booked.'; $('hold').textContent = 'Hold for 10 minutes'; $('dlg').showModal(); };
+$('hold').onclick = e => e.target.textContent = 'Held (demo)'; $('close').onclick = () => $('dlg').close();
+$('menuLink').onclick = e => { e.preventDefault(); $('menu').showModal(); }; $('menuClose').onclick = () => $('menu').close();
+addEventListener('popstate', () => { $('dlg').close(); go(fromHash(), false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('dlg').open && !$('menu').open && st.view !== 'room') $('back').click();
+  if (st.view === 'table' && e.key.startsWith('Arrow')) yaw = T.MathUtils.clamp(yaw + (e.key === 'ArrowLeft' ? .12 : e.key === 'ArrowRight' ? -.12 : 0), -1.4, 1.4); });
+function fromHash() { const t = TABLES.find(x => '#' + x.id === location.hash); return t && free(t) ? { view: 'table', id: t.id } : { view: 'room' }; }
+
+function resize() { if (!renderer) return; renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 2)); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; if (!tween) { const s = shot(st); eye.copy(s.p); look.copy(s.t); cam.fov = s.f; } }
+addEventListener('resize', resize);
+const ease = x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2; let last = performance.now(); const dir = new T.Vector3(), sph = new T.Spherical();
+function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000); last = now; if (document.hidden || !renderer) return;
+  if (intro < 1) intro = Math.min(1, intro + dt / 2.4);
+  if (tween) { tween.k = Math.min(1, tween.k + dt / tween.d); const e = ease(tween.k); tween.curve.getPoint(e, eye); look.lerpVectors(tween.t0, tween.t1, e); cam.fov = T.MathUtils.lerp(tween.f0, tween.f1, e); if (tween.k === 1) tween = null; }
+  /* fire and candles breathe */
+  const tt = now / 1000; if (!still) { fire.intensity = 55 + Math.sin(tt * 11) * 6 + Math.sin(tt * 23) * 4; flames.forEach(s => { const q = Math.sin(tt * 7 + s.userData.p); s.scale.set(1.1 + q * .15, 1.6 + q * .35, 1); s.position.y = 1.35 + q * .05; });
+    TABLES.forEach((t, i) => { if (t.flame.visible) t.flame.scale.setScalar(.85 + Math.sin(tt * 9 + i) * .08); }); }
+  cam.position.copy(eye); dir.subVectors(look, eye);
+  if (st.view === 'table' && !tween) { sph.setFromVector3(dir); sph.theta += yaw; sph.phi = T.MathUtils.clamp(sph.phi - pitch, .5, 2.4); dir.setFromSpherical(sph); cam.lookAt(dir.add(eye)); }
+  else { const o = 1 - (1 - intro) ** 3, off = eye.clone().sub(look).applyAxisAngle(T.Object3D.DEFAULT_UP, -yaw + (1 - o) * -.8).multiplyScalar(1 + (1 - o) * .45); cam.position.copy(look).add(off); cam.lookAt(look); }
+  cam.updateProjectionMatrix(); renderer.render(scene, cam); }
+st = fromHash(); history.replaceState(st, ''); resize(); paint(); if (st.view === 'table') go(st, false); requestAnimationFrame(frame);
+</script>
+</body></html>
