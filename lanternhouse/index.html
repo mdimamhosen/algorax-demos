@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lanternhouse Events · One day, run from one screen</title>
+<meta name="description" content="Event planning with the software built in: registration, ticketing, check-in and a live agenda. A fictional demo by AlgoraX.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#2a1830">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232a1830'/%3E%3Cpath d='M24 18h16l4 8v16l-4 8H24l-4-8V26z' fill='%23f0b44c'/%3E%3Cpath d='M28 12h8v6h-8z' fill='%23efe6d6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#2a1830;--plum-2:#3a2342;--plum-3:#4d3157;--gold:#f0b44c;--gold-2:#ffd58a;--canvas:#efe6d6;--canvas-2:#f8f2e7;--ink:#24152a;--ink-2:#5f4e63;--rose:#d9705f;--sage:#8fae8b;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 17px/1.62 Literata,Georgia,serif;background:var(--plum);color:var(--canvas);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;line-height:.95;letter-spacing:-.025em;text-wrap:balance}
+a{color:inherit}button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+.bar{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(18px,4vw,44px);transition:background .3s}
+.bar.solid{background:#2a1830ee;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:10px;font:800 20px 'Bricolage Grotesque';text-decoration:none;letter-spacing:-.02em}
+.brand svg{width:34px;height:34px}
+.bar .r{display:flex;align-items:center;gap:14px}
+.demo{font:400 12.5px 'Bricolage Grotesque';color:#c9b6c9}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:var(--plum);font:700 15px 'Bricolage Grotesque';text-decoration:none;padding:12px 20px;border-radius:999px;border:0}
+.btn.ghost{background:transparent;color:var(--canvas);border:1.5px solid #efe6d655}
+
+.hero{min-height:92svh;display:flex;flex-direction:column;justify-content:flex-end;padding:120px clamp(20px,5vw,72px) 60px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(54px,10vw,168px);max-width:9ch;position:relative}
+.hero p{max-width:46ch;margin-top:22px;color:#dccbd8;font-size:clamp(17px,1.5vw,20px);position:relative}
+.hero .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;position:relative}
+.lanterns{position:absolute;inset:0;pointer-events:none}
+.lanterns i{position:absolute;width:var(--s);height:calc(var(--s)*1.35);border-radius:40% 40% 46% 46%;background:radial-gradient(60% 55% at 50% 45%,#ffe2a6,#f0b44c 55%,#b4672a);box-shadow:0 0 calc(var(--s)*1.4) #f0b44c66;opacity:.9;animation:float var(--d) ease-in-out infinite alternate}
+.lanterns i::before{content:'';position:absolute;left:50%;top:-30%;width:1px;height:30%;background:#efe6d633}
+@keyframes float{to{transform:translateY(-22px) rotate(3deg)}}
+
+/* the day */
+.day{height:640vh;position:relative;background:var(--canvas);color:var(--ink)}
+.stage{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:clamp(16px,3vw,48px);padding:96px clamp(20px,4vw,56px) 40px;overflow:hidden}
+.clock{font:800 clamp(64px,8vw,124px)/.9 'Bricolage Grotesque';font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--plum)}
+.clock small{font-size:.3em;letter-spacing:0;margin-left:6px;color:var(--ink-2)}
+.now{margin-top:18px}
+.now h2{font-size:clamp(28px,2.6vw,40px)}
+.now p{color:var(--ink-2);margin-top:8px;font-size:16px;max-width:36ch}
+.now .tool{display:inline-block;margin-top:14px;font:600 14px 'Bricolage Grotesque';background:var(--plum);color:var(--gold-2);padding:6px 12px;border-radius:99px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.stats div{background:var(--canvas-2);border:1px solid #24152a14;border-radius:14px;padding:12px 14px}
+.stats small{display:block;font:500 13px 'Bricolage Grotesque';color:var(--ink-2)}
+.stats b{font:800 28px 'Bricolage Grotesque';font-variant-numeric:tabular-nums;color:var(--plum)}
+.plan{position:relative;min-height:0;display:grid;place-items:center}
+.plan svg{width:100%;height:100%;max-height:calc(100svh - 170px);overflow:visible}
+.room rect{fill:var(--canvas-2);stroke:var(--plum);stroke-width:2;transition:fill .6s}
+.room.hot rect{fill:#f7dca5}
+.room text{font:700 15px 'Bricolage Grotesque';fill:var(--plum)}
+@media (max-width:900px){.room text{font-size:14px}}
+.room .cnt{font:500 13px 'Bricolage Grotesque';fill:var(--ink-2)}
+.dot{fill:var(--plum)}
+.dot.v{fill:var(--rose)}
+.scrub{position:absolute;left:clamp(20px,4vw,56px);right:clamp(20px,4vw,56px);bottom:22px;display:flex;align-items:center;gap:14px;font:500 13px 'Bricolage Grotesque';color:var(--ink-2)}
+.scrub input{flex:1;accent-color:var(--plum)}
+.hours{display:flex;gap:6px;flex-wrap:wrap}
+
+/* tickets */
+.tix{padding:clamp(80px,10vw,130px) 0}
+.tix h2{font-size:clamp(40px,6vw,92px);max-width:12ch}
+.tix .sub{color:#dccbd8;margin-top:14px;max-width:50ch}
+.tgrid{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;margin-top:44px;align-items:start}
+.tiers{display:grid;gap:12px}
+.tier{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;text-align:left;background:var(--plum-2);color:var(--canvas);border:1.5px solid #efe6d61f;border-radius:18px;padding:18px 20px;transition:border-color .3s,background .3s}
+.tier[aria-pressed=true]{border-color:var(--gold);background:var(--plum-3)}
+.tier .rad{width:20px;height:20px;border-radius:50%;border:2px solid #efe6d677;display:grid;place-items:center}
+.tier[aria-pressed=true] .rad::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.tier b{font:700 20px 'Bricolage Grotesque'}
+.tier small{display:block;color:#c9b6c9;font-size:14.5px}
+.tier .p{font:800 24px 'Bricolage Grotesque';font-variant-numeric:tabular-nums}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.form label{display:grid;gap:6px;font:500 14px 'Bricolage Grotesque';color:#c9b6c9}
+.form input{font:inherit;font-size:16px;padding:13px 14px;border-radius:12px;border:1.5px solid #efe6d633;background:#1f1124;color:var(--canvas)}
+.form .btn{grid-column:1/-1;justify-content:center;padding:15px}
+.pass{background:var(--canvas);color:var(--ink);border-radius:24px;overflow:hidden;box-shadow:0 0 0 1.5px #f0b44c66,0 40px 80px -40px #000;transform-origin:50% 0;transition:transform .7s var(--ease)}
+.pass.issue{animation:issue .9s var(--ease)}
+@keyframes issue{0%{transform:translateY(-30px) rotateX(40deg);opacity:0}100%{transform:none;opacity:1}}
+.pass header{background:var(--plum-3);color:var(--canvas);padding:18px 20px}
+.pass header small{color:var(--gold-2);font:600 13px 'Bricolage Grotesque'}
+.pass header b{display:block;font:800 24px/1.1 'Bricolage Grotesque';margin-top:4px}
+.pass .body{padding:18px 20px;display:grid;grid-template-columns:1fr 132px;gap:14px;align-items:center}
+.pass dl{display:grid;gap:8px;font-size:14.5px}
+.pass dt{font:500 12.5px 'Bricolage Grotesque';color:var(--ink-2)}
+.pass dd{font-weight:600}
+.pass canvas{width:132px;height:132px;image-rendering:pixelated;border-radius:8px;background:#fff}
+.pass footer{border-top:2px dashed #24152a33;padding:12px 20px;font:500 13px 'Bricolage Grotesque';color:var(--ink-2)}
+
+/* what we run */
+.run{background:var(--canvas);color:var(--ink);padding:clamp(80px,10vw,130px) 0}
+.run h2{font-size:clamp(38px,5vw,76px);max-width:15ch;color:var(--plum)}
+.steps{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:46px;border-top:2px solid var(--plum)}
+.steps li{counter-increment:s;padding:22px 20px 0 0}
+.steps li+li{padding-left:20px;border-left:1px solid #24152a22}
+.steps li::before{content:counter(s);font:800 44px 'Bricolage Grotesque';color:var(--gold);display:block;-webkit-text-stroke:1.5px var(--plum)}
+.steps h3{font-size:22px;margin-top:6px}
+.steps p{color:var(--ink-2);margin-top:8px;font-size:15.5px}
+.cta{padding:clamp(80px,10vw,120px) 0 60px}
+.cta h2{font-size:clamp(42px,6.4vw,100px);max-width:12ch}
+.cta p{margin-top:16px;color:#dccbd8;max-width:52ch}
+.cta .btn{margin-top:26px}
+footer.site{padding:28px 0 40px;font:400 13.5px 'Bricolage Grotesque';color:#c9b6c9;border-top:1px solid #efe6d61a}
+footer.site .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+@media (max-width:900px){
+  .demo{display:none}
+  .stage{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:80px 18px 64px;gap:6px}
+  .clock{font-size:54px}
+  .now{margin-top:8px}.now h2{font-size:24px}.now p{font-size:14.5px}.now .tool{margin-top:8px;font-size:12.5px}
+  .stats{display:none}
+  .plan svg{max-height:none}
+  .tgrid{grid-template-columns:1fr}
+  .form{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}.steps li:nth-child(3){padding-left:0;border-left:0}
+  .pass .body{grid-template-columns:1fr 110px}.pass canvas{width:110px;height:110px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="bar"><a class="brand" href="#top" aria-label="Lanternhouse Events, home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#3a2342"/><path d="M24 18h16l4 8v16l-4 8H24l-4-8V26z" fill="#f0b44c"/><path d="M28 12h8v6h-8z" fill="#efe6d6"/></svg>Lanternhouse</a>
+<div class="r"><span class="demo">Fictional company · demo by <a href="https://algorax-studio.netlify.app" target="_blank" rel="noopener">AlgoraX</a></span><a class="btn" href="#tickets">Get a pass</a></div></header>
+<main id="top">
+<section class="hero">
+  <div class="lanterns" id="lanterns" aria-hidden="true"></div>
+  <h1>One day. A thousand moving parts.</h1>
+  <p>Lanternhouse plans conferences, launches and festivals, and runs them on its own software: registration, tickets, check-in and a live agenda. Scroll through a full event day and watch the venue fill.</p>
+  <div class="acts"><a class="btn" href="#day">Walk through the day</a><a class="btn ghost" href="#tickets">Try the ticketing</a></div>
+</section>
+
+<section class="day" id="day" aria-label="An event day, hour by hour">
+  <div class="stage">
+    <div>
+      <div class="clock" id="clock" aria-live="polite">8:00<small>am</small></div>
+      <div class="now" id="now"><h2>Doors open</h2><p>Guests scan their pass at the door.</p><span class="tool">Check-in app</span></div>
+      <div class="stats"><div><small>Checked in</small><b id="s-in">0</b></div><div><small>In sessions</small><b id="s-ses">0</b></div></div>
+    </div>
+    <div class="plan"><svg id="plan" viewBox="0 0 800 560" role="img" aria-label="Venue floor plan with guests"></svg></div>
+    <label class="scrub"><span>8 am</span><input type="range" id="scrub" min="8" max="23" step="1" value="8" aria-label="Time of day"><span>11 pm</span></label>
+  </div>
+</section>
+
+<section class="tix wrap" id="tickets">
+  <h2>Tickets that turn into passes.</h2>
+  <p class="sub">Pick a tier and enter a name. The pass is issued on the spot, like it would be after payment. Nothing here is charged or stored.</p>
+  <div class="tgrid">
+    <div>
+      <div class="tiers" role="group" aria-label="Ticket tier">
+        <button class="tier" aria-pressed="true" data-t="Day pass" data-p="£89" data-z="Main hall, breakouts, expo"><span class="rad"></span><span><b>Day pass</b><small>Every talk, the expo and lunch</small></span><span class="p">£89</span></button>
+        <button class="tier" aria-pressed="false" data-t="Day + evening" data-p="£139" data-z="Everything, plus the evening party"><span class="rad"></span><span><b>Day + evening</b><small>Adds the rooftop party from 7 pm</small></span><span class="p">£139</span></button>
+        <button class="tier" aria-pressed="false" data-t="Speaker / crew" data-p="Free" data-z="All areas, green room"><span class="rad"></span><span><b>Speaker or crew</b><small>Invite code required on the real system</small></span><span class="p">Free</span></button>
+      </div>
+      <form class="form" id="buy"><label>Name on the pass<input id="nm" value="Sam Okafor" autocomplete="off" maxlength="40"></label><label>Company<input id="co" value="Example Ltd" autocomplete="off" maxlength="40"></label><button class="btn" type="submit">Issue my demo pass</button></form>
+    </div>
+    <article class="pass" id="pass" aria-live="polite">
+      <header><small>Lanternhouse Summit · 14 May</small><b id="p-name">Sam Okafor</b></header>
+      <div class="body"><dl><div><dt>Ticket</dt><dd id="p-tier">Day pass</dd></div><div><dt>Access</dt><dd id="p-zone">Main hall, breakouts, expo</dd></div><div><dt>Company</dt><dd id="p-co">Example Ltd</dd></div></dl><canvas id="qr" width="25" height="25" aria-label="Demo pass code"></canvas></div>
+      <footer id="p-id">Demo pass · not a real ticket</footer>
+    </article>
+  </div>
+</section>
+
+<section class="run"><div class="wrap">
+  <h2>We plan the event and build the system it runs on.</h2>
+  <ol class="steps">
+    <li><h3>Event website</h3><p>Agenda, speakers, venue map and FAQs, updated from one place.</p></li>
+    <li><h3>Registration and tickets</h3><p>Tiers, discount codes, invoices for companies, waiting lists.</p></li>
+    <li><h3>Check-in</h3><p>Scan passes at the door on any phone, print badges, see who arrived.</p></li>
+    <li><h3>On the day</h3><p>Live room changes, push messages, feedback forms, and a report when it ends.</p></li>
+  </ol>
+</div></section>
+
+<section class="cta wrap"><h2>Running an event this year?</h2><p>Lanternhouse is a fictional company. AlgoraX builds event websites, ticketing, registration and check-in systems, and the dashboards organisers run the day from.</p><a class="btn" href="https://algorax-studio.netlify.app/#contact" target="_blank" rel="noopener">Talk to AlgoraX</a></section>
+</main>
+<footer class="site"><div class="wrap"><span>Lanternhouse Events is fictional. A design demo by <a href="https://algorax-studio.netlify.app" target="_blank" rel="noopener">AlgoraX</a>.</span><span>Guest movement is an illustration, not real data.</span></div></footer>
+
+<script>
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s) => document.querySelector(s);
+/* lanterns */
+const L = $('#lanterns');
+for (let i = 0; i < 14; i++) { const e = document.createElement('i'), s = 10 + Math.random() * 34; e.style.cssText = `--s:${s}px;--d:${3 + Math.random() * 4}s;left:${Math.random() * 100}%;top:${5 + Math.random() * 55}%;opacity:${.35 + s / 60}`; L.append(e); }
+const bar = $('.bar'); const solid = () => bar.classList.toggle('solid', scrollY > 40); addEventListener('scroll', solid, { passive: true }); solid();
+
+/* venue: rooms on an 800 x 560 plan */
+const ROOMS = {
+  out: { x: 10, y: 255, w: 175, h: 295, label: 'Street' },
+  reg: { x: 200, y: 450, w: 220, h: 100, label: 'Registration' },
+  hall: { x: 200, y: 20, w: 360, h: 230, label: 'Main hall' },
+  a: { x: 580, y: 20, w: 210, h: 140, label: 'Breakout A' },
+  b: { x: 580, y: 175, w: 210, h: 140, label: 'Breakout B' },
+  expo: { x: 200, y: 265, w: 360, h: 170, label: 'Expo' },
+  cafe: { x: 10, y: 20, w: 175, h: 220, label: 'Café' },
+  roof: { x: 580, y: 330, w: 210, h: 220, label: 'Rooftop' },
+};
+const PORTRAIT = {
+  hall: { x: 10, y: 10, w: 250, h: 170 }, a: { x: 270, y: 10, w: 120, h: 100 }, b: { x: 270, y: 120, w: 120, h: 100 },
+  expo: { x: 10, y: 190, w: 250, h: 140 }, cafe: { x: 270, y: 230, w: 120, h: 150 }, roof: { x: 10, y: 340, w: 250, h: 140 },
+  reg: { x: 270, y: 390, w: 120, h: 130 }, out: { x: 10, y: 490, w: 250, h: 110 },
+};
+const tall = matchMedia('(max-width: 900px)');
+if (tall.matches) { for (const k in PORTRAIT) Object.assign(ROOMS[k], PORTRAIT[k]); document.getElementById('plan').setAttribute('viewBox', '0 0 400 610'); }
+tall.addEventListener('change', () => location.reload());
+const N = 180;
+/* share of guests per room each hour (an illustration of a typical day) */
+const DAY = {
+  8: { out: .55, reg: .35, cafe: .1, t: 'Doors open', d: 'Guests scan their pass at the door. Badges print in two seconds.', tool: 'Check-in app' },
+  9: { reg: .1, cafe: .25, hall: .6, out: .05, t: 'Opening keynote', d: 'Late arrivals still check in. The queue length shows live on the organiser screen.', tool: 'Live dashboard' },
+  10: { hall: .85, cafe: .1, reg: .05, t: 'Keynote, part two', d: 'The main hall is full. Seats left are shown on the agenda page.', tool: 'Live agenda' },
+  11: { a: .3, b: .3, expo: .3, cafe: .1, t: 'Breakout sessions', d: 'Breakout B is nearly full, so the app suggests Breakout A to new arrivals.', tool: 'Room capacity' },
+  12: { a: .25, b: .35, expo: .3, cafe: .1, t: 'Workshops', d: 'A room change is pushed to every guest\'s phone in one tap.', tool: 'Push messages' },
+  13: { cafe: .5, expo: .45, hall: .05, t: 'Lunch', d: 'Dietary needs from registration go straight to the caterer.', tool: 'Registration data' },
+  14: { hall: .45, a: .2, b: .2, expo: .15, t: 'Afternoon talks', d: 'Speakers see their room count and timing cues backstage.', tool: 'Speaker view' },
+  15: { expo: .6, a: .15, b: .15, cafe: .1, t: 'Expo hour', d: 'Exhibitors scan badges to collect leads, with the guest\'s consent.', tool: 'Lead scanning' },
+  16: { hall: .7, cafe: .15, expo: .15, t: 'Panel', d: 'Questions come in from phones and are voted up.', tool: 'Live Q&A' },
+  17: { hall: .9, cafe: .1, t: 'Closing keynote', d: 'Feedback forms open the moment the session ends.', tool: 'Feedback forms' },
+  18: { cafe: .3, expo: .2, out: .5, t: 'Day ends', d: 'Day pass holders head home. Evening guests are told where to go next.', tool: 'Push messages' },
+  19: { roof: .5, out: .4, reg: .1, t: 'Rooftop party', d: 'Only evening passes open the rooftop gate.', tool: 'Access zones' },
+  20: { roof: .6, out: .4, t: 'Party', d: 'The bar tab is linked to the pass, if the organiser turns it on.', tool: 'Cashless bar' },
+  21: { roof: .55, out: .45, t: 'Party', d: 'Photos from the night are shared to an album guests can opt into.', tool: 'Guest album' },
+  22: { roof: .3, out: .7, t: 'Last orders', d: 'Taxi and transport info goes out to guests still on site.', tool: 'Push messages' },
+  23: { out: 1, t: 'Lights out', d: 'The organiser gets a report: attendance, sessions, feedback and revenue.', tool: 'Event report' },
+};
+const svg = $('#plan'), NS = 'http://www.w3.org/2000/svg';
+const roomEls = {};
+for (const [k, r] of Object.entries(ROOMS)) {
+  const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'room');
+  if (k === 'out') g.innerHTML = `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="10" style="fill:none;stroke-dasharray:6 6"/><text x="${r.x + 14}" y="${r.y + 26}">${r.label}</text>`;
+  else g.innerHTML = `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="12"/><text x="${r.x + 14}" y="${r.y + 26}">${r.label}</text><text class="cnt" x="${r.x + 14}" y="${r.y + 44}">0</text>`;
+  svg.append(g); roomEls[k] = g;
+}
+/* seeded random so the layout is the same on every visit */
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const dots = Array.from({ length: N }, (_, i) => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', tall.matches ? 3.6 : 4.6); c.setAttribute('class', 'dot' + (i % 9 === 0 ? ' v' : '')); svg.append(c); return { el: c, rank: rnd(), jx: rnd(), jy: rnd(), x: 100, y: 510 }; });
+dots.sort((a, b) => a.rank - b.rank);
+function assign(h) { const plan = DAY[h], keys = Object.keys(ROOMS).filter((k) => plan[k]); let i = 0; const out = [];
+  for (const k of keys) { const n = Math.round(plan[k] * N); for (let j = 0; j < n && i < N; j++) out[i++] = k; }
+  while (i < N) out[i++] = keys[0]; return out; }
+const TARGET = {}; for (let h = 8; h <= 23; h++) { const a = assign(h); TARGET[h] = a.map((k, i) => { const r = ROOMS[k], d = dots[i]; return { k, x: r.x + 18 + d.jx * (r.w - 36), y: r.y + 58 + d.jy * (r.h - 70) }; }); }
+/* scroll maps to the hour with a hold on each hour, then travel */
+const day = $('#day'); let goal = 8, cur = 8, last = performance.now(), shown = -1;
+function fromScroll() { const r = day.getBoundingClientRect(), span = r.height - innerHeight; const p = Math.min(1, Math.max(0, -r.top / span)); const raw = 8 + p * 15;
+  const h = Math.floor(raw), f = raw - h, eased = f < .45 ? 0 : f > .95 ? 1 : (f - .45) / .5; goal = Math.min(23, h + eased * eased * (3 - 2 * eased)); }
+function fmt(h) { const hh = Math.floor(h), ap = hh < 12 ? 'am' : 'pm', d = hh % 12 || 12; return `${d}:00<small>${ap}</small>`; }
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; cur += (goal - cur) * (still ? 1 : 1 - Math.exp(-dt * 7));
+  const h = Math.floor(cur + 1e-4), f = Math.min(1, cur - h), A = TARGET[Math.min(23, h)], B = TARGET[Math.min(23, h + 1)];
+  const counts = {};
+  dots.forEach((d, i) => { const a = A[i], b = B[i]; let x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f;
+    if (a.k !== b.k && f > 0 && f < 1) { y -= Math.sin(f * Math.PI) * 18; }
+    d.el.setAttribute('cx', x.toFixed(1)); d.el.setAttribute('cy', y.toFixed(1)); const k = f < .5 ? a.k : b.k; counts[k] = (counts[k] || 0) + 1; });
+  for (const [k, g] of Object.entries(roomEls)) { const c = g.querySelector('.cnt'); if (c) c.textContent = (counts[k] || 0) + ' guests'; g.classList.toggle('hot', k !== 'out' && (counts[k] || 0) > N * .4); }
+  const hr = Math.round(cur);
+  if (hr !== shown) { shown = hr; const p = DAY[hr]; $('#clock').innerHTML = fmt(hr); $('#now').innerHTML = `<h2>${p.t}</h2><p>${p.d}</p><span class="tool">${p.tool}</span>`; $('#scrub').value = hr;
+    const checked = Math.round(N * Math.min(1, (hr - 7.4) / 2.2)) + (hr >= 19 ? 0 : 0); $('#s-in').textContent = Math.max(0, Math.min(N, checked)) * 7;
+    const ses = ['hall', 'a', 'b'].reduce((s, k) => s + (DAY[hr][k] || 0), 0); $('#s-ses').textContent = Math.round(ses * N * 7); }
+  requestAnimationFrame(frame);
+}
+addEventListener('scroll', fromScroll, { passive: true }); fromScroll(); requestAnimationFrame(frame);
+$('#scrub').addEventListener('input', (e) => { const r = day.getBoundingClientRect(), span = r.height - innerHeight; const p = ((+e.target.value - 8) / 15) * .999 + .0005; scrollTo({ top: scrollY + r.top + p * span, behavior: still ? 'auto' : 'smooth' }); });
+
+/* ticketing */
+let tier = document.querySelector('.tier[aria-pressed=true]');
+document.querySelectorAll('.tier').forEach((b) => b.onclick = () => { tier.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-pressed', 'true'); tier = b; });
+function code(str) { /* a decorative pass pattern from the pass details: not a scannable code */
+  const c = $('#qr'), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 25, 25); x.fillStyle = '#24152a';
+  let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  const r = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
+  for (let i = 0; i < 25; i++) for (let j = 0; j < 25; j++) if (r() > .52) x.fillRect(i, j, 1, 1);
+  for (const [a, b] of [[0, 0], [18, 0], [0, 18]]) { x.fillStyle = '#24152a'; x.fillRect(a, b, 7, 7); x.fillStyle = '#fff'; x.fillRect(a + 1, b + 1, 5, 5); x.fillStyle = '#24152a'; x.fillRect(a + 2, b + 2, 3, 3); }
+  return (h >>> 0).toString(36).toUpperCase().slice(0, 6);
+}
+function issue(anim) { const n = $('#nm').value.trim() || 'Guest', co = $('#co').value.trim() || 'No company';
+  $('#p-name').textContent = n; $('#p-tier').textContent = `${tier.dataset.t} · ${tier.dataset.p}`; $('#p-zone').textContent = tier.dataset.z; $('#p-co').textContent = co;
+  const id = code(n + co + tier.dataset.t); $('#p-id').textContent = `Demo pass LH-${id} · not a real ticket`;
+  if (anim) { const p = $('#pass'); p.classList.remove('issue'); void p.offsetWidth; p.classList.add('issue'); } }
+$('#buy').onsubmit = (e) => { e.preventDefault(); issue(true); }; issue(false);
+</script>
+</body>
+</html>

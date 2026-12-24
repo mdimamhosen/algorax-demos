@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Whitlock Ashby Solicitors · See your case before you pay for it</title>
+<meta name="description" content="Employment, debt recovery and property dispute solicitors. Choose your situation and see every step of your case, how long it takes and what it costs. A fictional design demo by AlgoraX.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Whitlock Ashby · See your case before you pay for it"><meta property="og:description" content="A fictional law firm website, designed by AlgoraX.">
+<meta name="theme-color" content="#173229">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23173229'/%3E%3Cpath d='M14 18l9 28 9-22 9 22 9-28' fill='none' stroke='%23c9a25a' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--leather:#173229;--leather-2:#204338;--brass:#c9a25a;--brass-2:#e2c48a;--linen:#efeadf;--paper:#f8f5ee;--ink:#1d2621;--ink-2:#4b574f;--seal:#8e2f2a;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:400 17px/1.6 'Hanken Grotesk',system-ui,sans-serif;background:var(--leather);color:var(--linen);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Gloock,Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.02;text-wrap:balance}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--brass);outline-offset:3px;border-radius:4px}
+.wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+
+/* chrome at the edges */
+.bar{position:fixed;inset:0 0 auto;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:18px clamp(20px,4vw,48px);pointer-events:none}
+.bar>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font:400 21px Gloock,serif;letter-spacing:.01em}
+.brand svg{width:34px;height:34px}
+.brand{transition:color .3s}.bar.light .brand{color:var(--ink)}.bar.light .demo-tag{background:#f8f5eecc;color:var(--ink-2);border-color:#1d262122}.bar.light .demo-tag a{color:var(--ink)}
+.demo-tag{font-size:12.5px;color:var(--brass-2);background:#0e1f1a99;border:1px solid #c9a25a55;border-radius:999px;padding:6px 12px;backdrop-filter:blur(8px)}
+.demo-tag a{color:var(--linen)}
+.cta-fixed{position:fixed;right:clamp(16px,3vw,40px);bottom:clamp(16px,3vw,36px);z-index:30;display:inline-flex;align-items:center;gap:10px;background:var(--brass);color:var(--leather);font-weight:700;font-size:15px;text-decoration:none;padding:15px 22px;border-radius:999px;box-shadow:0 18px 40px -14px #000a;transition:transform .3s var(--ease),background .2s}
+.cta-fixed:hover{transform:translateY(-2px);background:var(--brass-2)}
+.cta-fixed i{width:9px;height:9px;border-radius:50%;background:var(--seal);box-shadow:0 0 0 4px #8e2f2a33}
+
+/* hero */
+.hero{min-height:100svh;display:grid;align-content:end;padding:120px 0 9vh;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(1200px 500px at 85% 10%,#2a5a4a55,transparent 60%),
+  repeating-linear-gradient(115deg,#ffffff05 0 2px,transparent 2px 7px);pointer-events:none}
+.hero .stamp{position:absolute;right:clamp(-60px,4vw,80px);top:16vh;width:min(46vw,520px);opacity:.9}
+.hero h1{font-size:clamp(52px,9.4vw,150px);max-width:11ch;position:relative}
+.hero p.lede{max-width:44ch;margin-top:26px;font-size:clamp(17px,1.6vw,20px);color:#d7d3c7;position:relative}
+.pick{margin-top:38px;position:relative}
+.pick p{font-size:14px;color:var(--brass-2);margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:1px solid #efeadf40;background:#0e1f1a66;color:var(--linen);border-radius:999px;padding:13px 20px;font-size:16px;font-weight:500;transition:background .2s,border-color .2s,color .2s}
+.chip:hover{border-color:var(--brass)}
+.chip[aria-pressed=true]{background:var(--linen);color:var(--leather);border-color:var(--linen)}
+
+/* journey */
+.journey{position:relative;height:520vh;background:var(--paper);color:var(--ink)}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-columns:minmax(300px,.9fr) 1.1fr}
+.stage .copy{padding:clamp(90px,12vh,140px) clamp(20px,4vw,56px) 60px;display:flex;flex-direction:column;gap:18px;position:relative;z-index:2}
+.matter-name{font-size:14px;color:var(--seal);font-weight:600;display:flex;align-items:center;gap:8px}
+.matter-name::before{content:"";width:22px;height:2px;background:var(--seal)}
+.step-h{font-size:clamp(34px,4.2vw,60px);min-height:2.2em}
+.step-p{max-width:40ch;color:var(--ink-2);font-size:17.5px;min-height:5.2em}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #1d262122;border-bottom:1px solid #1d262122;margin-top:6px}
+.facts div{padding:14px 12px 14px 0}
+.facts div+div{padding-left:14px;border-left:1px solid #1d262122}
+.facts dt{font-size:13px;color:var(--ink-2)}
+.facts dd{font:400 26px Gloock,serif;margin-top:2px}
+.you{font-size:15px;color:var(--ink-2);max-width:42ch}
+.you b{color:var(--ink)}
+.dots{display:flex;gap:8px;margin-top:auto}
+.dots button{width:34px;height:6px;border-radius:9px;border:0;background:#1d262122;transition:background .3s,width .3s}
+.dots button.on{background:var(--leather);width:54px}
+.map{position:relative}
+.map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.track{fill:none;stroke:#1d262118;stroke-width:2;stroke-dasharray:2 10;stroke-linecap:round}
+.drawn{fill:none;stroke:var(--leather);stroke-width:3.5;stroke-linecap:round}
+.stop circle.ring{fill:var(--paper);stroke:#1d262140;stroke-width:2;transition:stroke .3s,fill .3s}
+.stop.on circle.ring{stroke:var(--leather);fill:var(--leather)}
+.stop text{font:600 14px 'Hanken Grotesk',sans-serif;fill:var(--ink-2)}
+.stop.on text{fill:var(--ink)}
+.stop .n{font:400 15px Gloock,serif;fill:var(--ink-2);text-anchor:middle;dominant-baseline:central}
+.stop.on .n{fill:var(--linen)}
+.file{position:absolute;left:0;top:0;width:118px;height:88px;will-change:transform;z-index:3;filter:drop-shadow(0 18px 18px #17322933)}
+.file svg{width:100%;height:100%}
+.legal-note{position:absolute;left:clamp(20px,4vw,56px);bottom:22px;font-size:12px;color:var(--ink-2);z-index:2}
+
+/* fees */
+.fees{background:var(--linen);color:var(--ink);padding:clamp(80px,12vw,150px) 0}
+.fees h2{font-size:clamp(42px,6vw,88px);max-width:14ch}
+.fees .intro{max-width:52ch;color:var(--ink-2);margin-top:18px}
+.fee-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:56px;border-top:2px solid var(--ink)}
+.fee{padding:28px 26px 30px 0}
+.fee+.fee{padding-left:26px;border-left:1px solid #1d262126}
+.fee h3{font-size:28px}
+.fee .price{font:400 52px Gloock,serif;margin:18px 0 4px}
+.fee .price small{font:500 15px 'Hanken Grotesk',sans-serif;color:var(--ink-2)}
+.fee ul{list-style:none;margin-top:16px;display:grid;gap:8px;font-size:15.5px;color:var(--ink-2)}
+.fee li{padding-left:22px;position:relative}
+.fee li::before{content:"";position:absolute;left:0;top:.62em;width:10px;height:2px;background:var(--seal)}
+
+/* contact */
+.contact{padding:clamp(80px,12vw,150px) 0 120px;position:relative}
+.contact .grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,90px);align-items:start}
+.contact h2{font-size:clamp(44px,6.4vw,96px)}
+.contact .meta{margin-top:28px;display:grid;gap:4px;color:#d7d3c7}
+form{background:var(--leather-2);border:1px solid #efeadf1f;border-radius:20px;padding:clamp(22px,3vw,34px);display:grid;gap:16px}
+label{display:grid;gap:6px;font-size:14px;color:#d7d3c7}
+input,select,textarea{font:inherit;color:var(--linen);background:#0e1f1a;border:1px solid #efeadf26;border-radius:12px;padding:13px 14px;width:100%}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brass);outline-offset:1px}
+.send{background:var(--brass);color:var(--leather);border:0;border-radius:12px;padding:15px;font-weight:700;font-size:16px}
+.sent{display:none;border-radius:12px;padding:14px;background:#0e1f1a;color:var(--brass-2);font-size:15px}
+footer{border-top:1px solid #efeadf1f;padding:28px 0 100px;font-size:13.5px;color:#aab2a9}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+/* reveal */
+.rise{opacity:0;translate:0 26px;transition:opacity .8s var(--ease),translate 1s var(--ease)}
+.rise.in{opacity:1;translate:0 0}
+
+@media (max-width:860px){
+  .stage{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .stage .copy{padding:86px 20px 0;gap:12px}
+  .step-h{font-size:34px;min-height:auto}
+  .step-p{font-size:16px;min-height:auto}
+  .facts dd{font-size:21px}
+  .you{display:none}
+  .dots{display:none}
+  .legal-note{display:none}
+  .cta-fixed{padding:13px 18px;font-size:14px}
+  .file{width:86px;height:64px}
+  .fee-grid{grid-template-columns:1fr}
+  .fee+.fee{padding-left:0;border-left:0;border-top:1px solid #1d262126}
+  .contact .grid{grid-template-columns:1fr}
+  .demo-tag{display:none}
+  .hero .stamp{opacity:.35;top:9vh;width:80vw;right:-20vw}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}.rise{opacity:1;translate:0 0}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#top" aria-label="Whitlock Ashby, home">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#204338"/><path d="M14 18l9 28 9-22 9 22 9-28" fill="none" stroke="#c9a25a" stroke-width="5" stroke-linejoin="round"/></svg>
+    Whitlock Ashby
+  </a>
+  <span class="demo-tag">Fictional firm · design demo by <a href="https://algorax-studio.netlify.app" target="_blank" rel="noopener">AlgoraX</a></span>
+</header>
+<a class="cta-fixed" href="#contact"><i aria-hidden="true"></i>Book a free 20-minute call</a>
+
+<main id="top">
+<section class="hero">
+  <svg class="stamp" viewBox="0 0 400 400" aria-hidden="true">
+    <defs><path id="circ" d="M200 200m-150 0a150 150 0 1 1 300 0a150 150 0 1 1-300 0"/></defs>
+    <circle cx="200" cy="200" r="182" fill="none" stroke="#c9a25a" stroke-opacity=".35" stroke-width="1.5"/>
+    <circle cx="200" cy="200" r="122" fill="none" stroke="#c9a25a" stroke-opacity=".25" stroke-width="1"/>
+    <text font-family="Gloock" font-size="25" letter-spacing="6" fill="#c9a25a" fill-opacity=".7"><textPath href="#circ">EMPLOYMENT · DEBT RECOVERY · PROPERTY DISPUTES · MANCHESTER ·</textPath></text>
+    <path d="M140 160l26 82 34-66 34 66 26-82" fill="none" stroke="#c9a25a" stroke-width="7" stroke-linejoin="round" stroke-opacity=".85"/>
+  </svg>
+  <div class="wrap">
+    <h1 class="rise">See your case before you pay for it.</h1>
+    <p class="lede rise">Most people call a solicitor not knowing what happens next, how long it takes or what it costs. Choose your situation and we'll walk you through every step.</p>
+    <div class="pick rise">
+      <p id="pick-label">What's happening to you?</p>
+      <div class="chips" role="group" aria-labelledby="pick-label">
+        <button class="chip" data-m="dismissal" aria-pressed="true">I was dismissed unfairly</button>
+        <button class="chip" data-m="debt" aria-pressed="false">A client won't pay me</button>
+        <button class="chip" data-m="tenancy" aria-pressed="false">My landlord won't return my deposit</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="journey" id="journey" aria-label="Your case, step by step">
+  <div class="stage">
+    <div class="copy" aria-live="polite">
+      <p class="matter-name" id="matter-name">Unfair dismissal</p>
+      <h2 class="step-h" id="step-h">We listen, then tell you straight.</h2>
+      <p class="step-p" id="step-p"></p>
+      <dl class="facts"><div><dt>Typical time</dt><dd id="f-time">1 day</dd></div><div><dt>Example fee</dt><dd id="f-fee">Free</dd></div><div><dt>Step</dt><dd id="f-step">1 of 5</dd></div></dl>
+      <p class="you" id="you"></p>
+      <div class="dots" id="dots" role="group" aria-label="Jump to a step"></div>
+    </div>
+    <div class="map" id="map">
+      <svg id="svg" aria-hidden="true"><path class="track" id="track"/><path class="drawn" id="drawn"/><g id="stops"></g></svg>
+      <div class="file" id="file" aria-hidden="true">
+        <svg viewBox="0 0 120 90"><path d="M6 14a6 6 0 0 1 6-6h30l8 8h58a6 6 0 0 1 6 6v56a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#b48a45"/><path d="M6 28h108v50a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#c9a25a"/><rect x="18" y="40" width="54" height="7" rx="3" fill="#173229" opacity=".75"/><rect x="18" y="54" width="36" height="5" rx="2.5" fill="#173229" opacity=".4"/><circle cx="96" cy="62" r="11" fill="#8e2f2a"/><path d="M91 62l4 4 7-8" stroke="#efeadf" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <p class="legal-note">Timings and fees are examples for this demo. Every case is different.</p>
+  </div>
+</section>
+
+<section class="fees">
+  <div class="wrap">
+    <h2 class="rise">Fixed fees, agreed before we start.</h2>
+    <p class="intro rise">You'll know the price of each stage before it begins. If a stage isn't needed, you don't pay for it.</p>
+    <div class="fee-grid">
+      <article class="fee rise"><h3>Employment</h3><p class="price">£450 <small>to start</small></p><p>Unfair dismissal, discrimination, settlement agreements.</p><ul><li>Free first call</li><li>ACAS early conciliation handled for you</li><li>Settlement agreement review in 48 hours</li></ul></article>
+      <article class="fee rise"><h3>Debt recovery</h3><p class="price">£95 <small>letter before action</small></p><p>For freelancers and small firms owed money.</p><ul><li>Letter sent within one working day</li><li>Court claim prepared if they ignore it</li><li>Interest and late fees added where the law allows</li></ul></article>
+      <article class="fee rise"><h3>Property disputes</h3><p class="price">£250 <small>to start</small></p><p>Deposits, repairs and landlord-tenant disagreements.</p><ul><li>Deposit scheme dispute prepared for you</li><li>Plain-English advice on your tenancy</li><li>Small claims court support</li></ul></article>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap grid">
+    <div>
+      <h2 class="rise">Tell us what happened.</h2>
+      <p class="rise" style="margin-top:22px;max-width:40ch;color:#d7d3c7">A solicitor, not a call centre, reads every message and replies within one working day.</p>
+      <div class="meta rise"><span>14 Spinningfield Row, Manchester (fictional address)</span><span>Monday to Friday, 8:30 am to 6 pm</span></div>
+    </div>
+    <form id="form" class="rise">
+      <label>Your name<input name="name" autocomplete="name" required></label>
+      <label>Email or phone<input name="contact" required></label>
+      <label>What's it about?<select name="matter" id="form-matter"><option value="dismissal">Unfair dismissal</option><option value="debt">Unpaid invoice</option><option value="tenancy">Deposit or tenancy</option><option value="other">Something else</option></select></label>
+      <label>A few lines about it<textarea name="msg"></textarea></label>
+      <button class="send" type="submit">Send to a solicitor</button>
+      <p class="sent" id="sent" role="status">This is a demo, so nothing was sent. On your real site this form goes straight to your inbox and your CRM.</p>
+    </form>
+  </div>
+</section>
+</main>
+<footer><div class="wrap"><span>Whitlock Ashby is a fictional firm. This site is a design demo by <a href="https://algorax-studio.netlify.app" target="_blank" rel="noopener">AlgoraX</a>, showing what we build for law firms.</span><span>Want one for your firm? <a href="https://algorax-studio.netlify.app/#contact" target="_blank" rel="noopener">Talk to AlgoraX</a></span></div></footer>
+
+<script>
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s) => document.querySelector(s);
+const MATTERS = {
+  dismissal: { name: 'Unfair dismissal', steps: [
+    ['First call', 'We listen, then tell you straight.', 'A 20-minute call with a solicitor. You tell us what happened; we tell you honestly whether you have a claim and what it is worth.', '1 day', 'Free', 'Your dismissal letter, contract and any emails you kept.'],
+    ['ACAS', 'Early conciliation, handled for you.', 'Before any tribunal claim, the law asks both sides to try ACAS. We notify ACAS, talk to your employer through them, and protect your deadline.', '6 weeks', '£450', 'Nothing. We deal with ACAS and your employer.'],
+    ['Claim', 'Your tribunal claim is filed.', 'If there is no deal, we prepare and file your ET1 claim, then reply to your employer\'s response point by point.', '2 to 4 weeks', '£950', 'Read our draft and tell us what we missed.'],
+    ['Evidence', 'Documents and witnesses, in order.', 'We swap documents with your employer, prepare your witness statement and build the hearing bundle.', '3 to 6 months', '£1,800', 'One long meeting to go through your statement.'],
+    ['Outcome', 'Settle, or be heard.', 'Most claims settle before the hearing. If yours does not, we sit beside you at tribunal and handle everything said on your behalf.', '1 to 3 days', '£1,500', 'Turn up. We\'ll have rehearsed it with you.'] ] },
+  debt: { name: 'Unpaid invoice', steps: [
+    ['First call', 'Is the debt worth chasing?', 'We check the invoice, the contract and whether the company can actually pay, so you don\'t spend money chasing nothing.', '1 day', 'Free', 'The invoice, the contract or the emails that agreed the work.'],
+    ['Letter', 'A letter before action.', 'A solicitor\'s letter often gets you paid on its own. It gives them 14 days and adds statutory interest and late fees.', '14 days', '£95', 'Nothing. We send it on our letterhead.'],
+    ['Claim', 'A county court claim.', 'If they ignore the letter, we issue a claim online. Court fees are added to what they owe you.', '2 to 3 weeks', '£350', 'Confirm the figures we\'ve worked out.'],
+    ['Judgment', 'Judgment in your favour.', 'Most debtors don\'t defend. If they don\'t reply within 14 days, we ask the court for judgment by default.', '4 to 8 weeks', '£150', 'Nothing.'],
+    ['Payment', 'Turning judgment into money.', 'We use enforcement agents, charging orders or attachment of earnings, whichever gets you paid fastest.', '2 to 12 weeks', 'From £200', 'Tell us anything you know about their bank or assets.'] ] },
+  tenancy: { name: 'Deposit or tenancy dispute', steps: [
+    ['First call', 'Was your deposit protected?', 'Landlords must protect deposits in a government scheme within 30 days. If yours didn\'t, you may be owed up to three times the deposit.', '1 day', 'Free', 'Your tenancy agreement and the check-in report, if you have one.'],
+    ['Evidence', 'Photos, dates and the inventory.', 'We line up the check-in and check-out reports, your photos and messages, and work out what the landlord can fairly keep.', '1 week', '£250', 'Send every photo you took, even blurry ones.'],
+    ['Scheme', 'The deposit scheme decides.', 'We prepare your case for the scheme\'s free dispute service. An adjudicator decides from the documents.', '4 to 8 weeks', 'Included', 'Nothing. It\'s decided on paper.'],
+    ['Claim', 'Small claims, if needed.', 'If the deposit was never protected, we bring a claim for the deposit plus a penalty of up to three times its value.', '8 to 16 weeks', '£450', 'Possibly a short hearing by video.'],
+    ['Outcome', 'Money back in your account.', 'Scheme awards are paid within 10 days. Court awards are enforced like any other judgment.', '10 days', 'Included', 'Nothing.'] ] },
+};
+let matter = 'dismissal', idx = 0;
+
+/* path: authored on a 100 x 100 grid, redrawn in real pixels so the dash maths stays right */
+const SHAPES = {
+  dismissal: 'M18 8 C18 26 78 18 78 34 S20 44 22 60 S82 66 76 80 S40 92 40 96',
+  debt:      'M80 8 C80 24 20 22 22 38 S84 50 80 62 S16 70 22 84 S60 94 62 96',
+  tenancy:   'M20 8 C40 20 82 14 76 32 S26 46 30 58 S86 64 78 80 S30 90 34 96',
+};
+const STOPS = [0.04, 0.27, 0.5, 0.73, 0.96];
+const map = $('#map'), svg = $('#svg'), track = $('#track'), drawn = $('#drawn'), stopsG = $('#stops'), file = $('#file');
+let L = 1;
+function layout() {
+  const phone = innerWidth <= 860, w = map.clientWidth, h = map.clientHeight, pad = phone ? 34 : Math.min(60, w * .08), top = phone ? 18 : pad, bottom = phone ? 92 : pad;
+  const d = SHAPES[matter].replace(/([\d.]+) ([\d.]+)/g, (_, x, y) => `${pad + x / 100 * (w - pad * 2)} ${top + y / 100 * (h - top - bottom)}`);
+  track.setAttribute('d', d); drawn.setAttribute('d', d); L = drawn.getTotalLength();
+  drawn.style.strokeDasharray = L;
+  stopsG.innerHTML = '';
+  MATTERS[matter].steps.forEach((s, i) => {
+    const p = drawn.getPointAtLength(L * STOPS[i]); const right = p.x < w * .55;
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'stop'); g.dataset.i = i;
+    g.innerHTML = `<circle class="ring" cx="${p.x}" cy="${p.y}" r="17"/><text class="n" x="${p.x}" y="${p.y}">${i + 1}</text><text x="${right ? p.x + 30 : p.x - 30}" y="${p.y + 5}" text-anchor="${right ? 'start' : 'end'}">${s[0]}</text>`;
+    stopsG.append(g);
+  });
+  dots();
+  paint(true);
+}
+function dots() {
+  const box = $('#dots'); box.innerHTML = '';
+  MATTERS[matter].steps.forEach((s, i) => { const b = document.createElement('button'); b.setAttribute('aria-label', `Step ${i + 1}: ${s[0]}`); b.onclick = () => jump(i); box.append(b); });
+}
+function jump(i) {
+  const j = $('#journey'); const r = j.offsetTop; const span = j.offsetHeight - innerHeight;
+  scrollTo({ top: r + span * (STOPS[i] + (i === 0 ? 0 : 0.01)), behavior: still ? 'auto' : 'smooth' });
+}
+function setStep(i, force) {
+  if (i === idx && !force) return; idx = i;
+  const s = MATTERS[matter].steps[i];
+  const swap = () => {
+    $('#matter-name').textContent = MATTERS[matter].name;
+    $('#step-h').textContent = s[1]; $('#step-p').textContent = s[2];
+    $('#f-time').textContent = s[3]; $('#f-fee').textContent = s[4]; $('#f-step').textContent = `${i + 1} of 5`;
+    $('#you').innerHTML = `<b>What you do:</b> ${s[5]}`;
+  };
+  if (document.startViewTransition && !still && !force) document.startViewTransition(swap); else swap();
+  [...stopsG.children].forEach((g, k) => g.classList.toggle('on', k <= i));
+  [...$('#dots').children].forEach((b, k) => b.classList.toggle('on', k === i));
+}
+/* the scene eases toward the scroll position; the page itself scrolls natively */
+let goal = 0, cur = 0, last = performance.now();
+function progress() { const j = $('#journey'); const r = j.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (j.offsetHeight - innerHeight))); }
+function paint(snap) {
+  if (snap) cur = goal;
+  const t = Math.min(1, Math.max(0, cur));
+  drawn.style.strokeDashoffset = L * (1 - t);
+  const p = drawn.getPointAtLength(L * t), q = drawn.getPointAtLength(Math.min(L, L * t + 2));
+  const ang = Math.atan2(q.y - p.y, q.x - p.x) * 57.3;
+  const fw = file.offsetWidth, fh = file.offsetHeight;
+  file.style.transform = `translate(${p.x - fw / 2}px, ${p.y - fh / 2}px) rotate(${Math.max(-14, Math.min(14, ang / 6))}deg)`;
+  let i = 0; STOPS.forEach((s, k) => { if (t >= s - 0.06) i = k; });
+  setStep(i, snap);
+}
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  goal = progress();
+  if (Math.abs(goal - cur) > 0.0005) { cur += (goal - cur) * (1 - Math.exp(-dt * 7)); paint(); }
+  requestAnimationFrame(frame);
+}
+document.querySelectorAll('.chip').forEach((c) => c.onclick = () => {
+  matter = c.dataset.m; document.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', x === c));
+  $('#form-matter').value = matter; idx = -1;
+  const go = () => layout();
+  if (document.startViewTransition && !still) document.startViewTransition(go); else go();
+  jump(0);
+});
+addEventListener('resize', layout);
+layout(); requestAnimationFrame(frame);
+
+/* one reveal per block, once */
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll('.rise').forEach((el, i) => { el.style.transitionDelay = (el.closest('.hero') ? i * 90 : 0) + 'ms'; io.observe(el); });
+
+/* header reads on light sections */
+const bar = $('.bar'); const lights = [...document.querySelectorAll('.journey,.fees')];
+addEventListener('scroll', () => { const y = 40; bar.classList.toggle('light', lights.some((el) => { const r = el.getBoundingClientRect(); return r.top <= y && r.bottom >= y; })); }, { passive: true });
+$('#form').onsubmit = (e) => { e.preventDefault(); $('#sent').style.display = 'block'; e.target.querySelector('.send').textContent = 'Received (demo)'; };
+</script>
+</body>
+</html>

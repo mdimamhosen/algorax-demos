@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frostline Heating & Air · Every call answered, even at 2 a.m.</title>
+<meta name="description" content="An HVAC company with an AI receptionist that answers every call, books the job into your schedule and texts the customer. A fictional demo by AlgoraX.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#121c26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23121c26'/%3E%3Cpath d='M32 12v40M14.7 22l34.6 20M14.7 42l34.6-20' stroke='%23cfe3ee' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23f39a2b'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#121c26;--night-2:#1b2935;--frost:#cfe3ee;--frost-2:#e9f2f6;--enamel:#f4f6f5;--copper:#b8733f;--flame:#f39a2b;--flame-2:#ffc067;--ink:#16212b;--ink-2:#4d5b67;--ok:#3d9a6b;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 17px/1.6 'Atkinson Hyperlegible',system-ui,sans-serif;background:var(--night);color:var(--frost-2);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;font-variation-settings:'wdth' 118;font-weight:800;line-height:.98;letter-spacing:-.02em;text-wrap:balance}
+a{color:inherit}button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--flame);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+.bar{position:fixed;inset:0 0 auto;z-index:40;transition:background .3s;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(18px,4vw,44px)}
+.brand{display:flex;align-items:center;gap:10px;font:800 19px Archivo;font-variation-settings:'wdth' 112;text-decoration:none;letter-spacing:-.01em}
+.bar.solid{background:#121c26ee;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.brand svg{width:34px;height:34px}
+.bar .r{display:flex;align-items:center;gap:14px}
+.demo{font-size:12.5px;color:#9fb3c0}
+.phone-btn{display:inline-flex;align-items:center;gap:9px;background:var(--flame);color:var(--night);font-weight:700;text-decoration:none;padding:12px 18px;border-radius:999px;font-size:15px;border:0}
+.phone-btn svg{width:17px;height:17px}
+
+/* hero with the dial */
+.hero{min-height:100svh;display:grid;grid-template-columns:1fr minmax(320px,520px);align-items:center;gap:clamp(20px,4vw,60px);padding:110px clamp(20px,5vw,72px) 70px;position:relative;overflow:hidden}
+.frost{position:absolute;inset:0;pointer-events:none;opacity:var(--cold,0);transition:opacity .6s;background:
+  radial-gradient(60% 50% at 0% 0%,#cfe3ee30,transparent 70%),radial-gradient(50% 50% at 100% 100%,#cfe3ee22,transparent 70%)}
+.hero h1{font-size:clamp(46px,7.4vw,116px);max-width:11ch}
+.hero .lede{max-width:44ch;margin-top:22px;color:#b8c9d4;font-size:clamp(17px,1.5vw,20px)}
+.ticker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:30px;max-width:520px}
+.ticker div{border-radius:16px;padding:16px 18px;background:var(--night-2);border:1px solid #cfe3ee14}
+.ticker small{display:block;color:#9fb3c0;font-size:13.5px}
+.ticker b{display:block;font:800 40px/1.1 Archivo;font-variation-settings:'wdth' 110;margin-top:4px;font-variant-numeric:tabular-nums}
+.ticker .bad b{color:#ff8a7a}.ticker .good b{color:#8fe0b3}
+.dialbox{position:relative;aspect-ratio:1;width:100%;max-width:520px;justify-self:center}
+.dialbox svg{width:100%;height:100%;overflow:visible;touch-action:none;cursor:grab}
+.dialbox svg:active{cursor:grabbing}
+.dial-read{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.dial-read .t{font:800 clamp(64px,9vw,120px)/1 Archivo;font-variation-settings:'wdth' 75;font-variant-numeric:tabular-nums}
+.dial-read .l{font-size:14px;color:#9fb3c0;margin-top:6px}
+.dial-read .h{font-size:15px;color:var(--flame-2);margin-top:2px}
+.hint{text-align:center;font-size:13.5px;color:#9fb3c0;margin-top:8px}
+.hint input{width:min(320px,80%);accent-color:var(--flame);display:block;margin:10px auto 0}
+.rings{position:absolute;inset:0;pointer-events:none}
+.ring{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;display:grid;place-items:center;background:var(--flame);color:var(--night);box-shadow:0 0 0 0 #f39a2b88;animation:ring 1.6s var(--ease) forwards}
+.ring svg{width:20px;height:20px}
+.ring.ans{background:#8fe0b3}
+@keyframes ring{0%{transform:scale(.2);opacity:0;box-shadow:0 0 0 0 #f39a2b88}20%{transform:scale(1);opacity:1}70%{box-shadow:0 0 0 22px #f39a2b00;opacity:1}100%{transform:translateY(-30px) scale(.8);opacity:0}}
+
+/* the call */
+.call{background:var(--enamel);color:var(--ink);padding:clamp(80px,10vw,130px) 0}
+.call h2{font-size:clamp(40px,5.4vw,80px);max-width:14ch}
+.call .sub{max-width:54ch;margin-top:14px;color:var(--ink-2)}
+.callgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;margin-top:44px;align-items:start}
+.phone{background:var(--night);color:var(--frost-2);border-radius:28px;padding:22px;min-height:560px;display:flex;flex-direction:column;box-shadow:0 40px 70px -40px #121c26}
+.phone header{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid #cfe3ee1a}
+.phone header .av{width:44px;height:44px;border-radius:50%;background:var(--flame);display:grid;place-items:center;color:var(--night)}
+.phone header b{display:block;font:700 16px Archivo}
+.phone header small{color:#9fb3c0;font-size:13px}
+.live{margin-left:auto;font-size:13px;color:#8fe0b3;display:flex;align-items:center;gap:7px;opacity:.4}
+.live.on{opacity:1}
+.live i{width:8px;height:8px;border-radius:50%;background:#8fe0b3;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.lines{flex:1;display:flex;flex-direction:column;gap:10px;padding:18px 0;overflow:auto;max-height:420px}
+.msg{max-width:84%;padding:11px 14px;border-radius:16px;font-size:15.5px;line-height:1.45;opacity:0;translate:0 10px;transition:opacity .4s,translate .5s var(--ease)}
+.msg.in{opacity:1;translate:0 0}
+.msg.ai{background:#1f3242;border-bottom-left-radius:4px}
+.msg.caller{background:#cfe3ee;color:var(--ink);align-self:flex-end;border-bottom-right-radius:4px}
+.msg small{display:block;font-size:11.5px;opacity:.6;margin-bottom:2px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;padding-top:14px;border-top:1px solid #cfe3ee1a}
+.play{display:inline-flex;align-items:center;gap:10px;background:var(--flame);color:var(--night);border:0;border-radius:999px;padding:13px 20px;font-weight:700}
+.play svg{width:16px;height:16px}
+.quiet{background:transparent;color:var(--frost-2);border:1px solid #cfe3ee33;border-radius:999px;padding:12px 18px}
+.side{display:grid;gap:14px}
+.panel{background:#fff;border:1px solid #16212b14;border-radius:20px;padding:20px}
+.panel h3{font-size:21px;font-variation-settings:'wdth' 108}
+.panel .muted{color:var(--ink-2);font-size:14px}
+.job{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;margin-top:14px;font-size:15px}
+.job dt{color:var(--ink-2)}
+.job dd{font-weight:700;opacity:.15;transition:opacity .5s}
+.job dd.set{opacity:1}
+.pri{display:inline-block;background:#ffe3c2;color:#8a4a00;padding:1px 9px;border-radius:99px;font-size:13px}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.slot{border-radius:10px;padding:10px 8px;text-align:center;font-size:13.5px;background:var(--frost-2);color:var(--ink-2);transition:background .4s,color .4s,transform .4s var(--ease)}
+.slot.busy{background:#eceff0;color:#a4adb3;text-decoration:line-through}
+.slot.pick{background:var(--ok);color:#fff;transform:scale(1.06)}
+.sms{background:#e6f5ec;border-radius:14px;padding:12px 14px;font-size:14.5px;margin-top:12px;opacity:.15;transition:opacity .5s}
+.sms.set{opacity:1}
+
+/* what it does */
+.does{padding:clamp(80px,10vw,130px) 0}
+.does h2{font-size:clamp(38px,5vw,74px);max-width:15ch}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);margin-top:46px;border-top:2px solid #cfe3ee33}
+.cols article{padding:26px 24px 10px 0}
+.cols article+article{padding-left:24px;border-left:1px solid #cfe3ee1f}
+.cols h3{font-size:24px;font-variation-settings:'wdth' 108}
+.cols p{color:#b8c9d4;margin-top:10px;font-size:16px}
+/* calculator */
+.calc{background:var(--frost);color:var(--ink);padding:clamp(80px,10vw,130px) 0}
+.calc .grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,5vw,80px);align-items:center}
+.calc h2{font-size:clamp(38px,5vw,74px)}
+.calc .sub{margin-top:14px;color:var(--ink-2);max-width:44ch}
+.calc form{display:grid;gap:18px;background:#fff;border-radius:22px;padding:clamp(20px,3vw,32px)}
+.calc label{display:grid;gap:6px;font-size:15px;color:var(--ink-2)}
+.calc label span{display:flex;justify-content:space-between}
+.calc label b{color:var(--ink);font-variant-numeric:tabular-nums}
+.calc input[type=range]{accent-color:var(--copper);width:100%}
+.out{border-top:1px solid #16212b1a;padding-top:16px}
+.out small{color:var(--ink-2)}
+.out p{font:800 clamp(44px,5vw,64px)/1.05 Archivo;font-variation-settings:'wdth' 100;font-variant-numeric:tabular-nums;color:var(--copper)}
+.cta{padding:clamp(80px,10vw,120px) 0 60px}
+.cta h2{font-size:clamp(40px,6vw,92px);max-width:13ch}
+.cta p{margin-top:16px;color:#b8c9d4;max-width:52ch}
+.cta .phone-btn{margin-top:26px}
+footer{padding:28px 0 40px;font-size:13.5px;color:#9fb3c0;border-top:1px solid #cfe3ee14}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:96px}
+  .dialbox{max-width:340px;order:-1}
+  .demo{display:none}
+  .callgrid,.calc .grid{grid-template-columns:1fr}
+  .cols{grid-template-columns:1fr}.cols article+article{padding-left:0;border-left:0;border-top:1px solid #cfe3ee1f}
+  .ticker b{font-size:32px}
+  .phone-btn .long{display:none}
+  .dial-read .h{font-size:12.5px;max-width:200px;margin-inline:auto}
+  .dial-read .t{font-size:72px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#top" aria-label="Frostline Heating and Air, home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="32" fill="#1b2935"/><path d="M32 12v40M14.7 22l34.6 20M14.7 42l34.6-20" stroke="#cfe3ee" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="32" r="7" fill="#f39a2b"/></svg>Frostline</a>
+  <div class="r"><span class="demo">Fictional company · demo by <a href="https://algorax-studio.netlify.app" target="_blank" rel="noopener">AlgoraX</a></span><a class="phone-btn" href="#call"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><span>Hear the AI<span class="long"> answer</span></span></a></div>
+</header>
+
+<main id="top">
+<section class="hero" id="hero">
+  <div class="frost" id="frost" aria-hidden="true"></div>
+  <div>
+    <h1 id="h1">It's 2 a.m. and the heating just died.</h1>
+    <p class="lede">That's when your phone rings. Turn the dial down and watch the calls come in. Voicemail loses them. Frostline's AI receptionist answers every one, books the job and texts the customer.</p>
+    <div class="ticker" aria-live="polite"><div class="bad"><small>Calls that would go to voicemail</small><b id="lost">0</b></div><div class="good"><small>Calls the AI answers and books</small><b id="won">0</b></div></div>
+  </div>
+  <div>
+    <div class="dialbox" id="dialbox">
+      <svg id="dial" viewBox="-200 -200 400 400" role="img" aria-label="Outdoor temperature dial">
+        <defs>
+          <linearGradient id="arc" x1="0" x2="1"><stop offset="0" stop-color="#cfe3ee"/><stop offset=".55" stop-color="#7fb6d3"/><stop offset="1" stop-color="#f39a2b"/></linearGradient>
+          <radialGradient id="face" cx=".4" cy=".35"><stop offset="0" stop-color="#2a3b4a"/><stop offset="1" stop-color="#141f29"/></radialGradient>
+        </defs>
+        <circle r="186" fill="#0d151d"/>
+        <circle r="176" fill="none" stroke="#b8733f" stroke-width="6"/>
+        <g id="ticks"></g>
+        <path id="arcpath" fill="none" stroke="url(#arc)" stroke-width="14" stroke-linecap="round"/>
+        <circle r="128" fill="url(#face)"/>
+        <g id="knob"><circle id="knobdot" r="15" fill="#f39a2b" stroke="#121c26" stroke-width="4"/></g>
+      </svg>
+      <div class="dial-read"><span class="t" id="temp">8°</span><span class="l">outside</span><span class="h" id="hour">calls tonight: quiet</span></div>
+      <div class="rings" id="rings" aria-hidden="true"></div>
+    </div>
+    <label class="hint">Drag the dial, or use this slider<input type="range" id="slider" min="-20" max="12" step="1" value="8" aria-label="Outdoor temperature in degrees Celsius"></label>
+  </div>
+</section>
+
+<section class="call" id="call">
+  <div class="wrap">
+    <h2>Listen to a real-sounding call.</h2>
+    <p class="sub">Press play. Your browser speaks both sides, so turn your sound on. On a live system this is a phone call to your business number, any hour of the day.</p>
+    <div class="callgrid">
+      <div class="phone">
+        <header><span class="av"><svg width="22" height="22" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 12v40M14.7 22l34.6 20M14.7 42l34.6-20" stroke="#121c26" stroke-width="6" stroke-linecap="round"/></svg></span><span><b>Frostline AI receptionist</b><small>Inbound call · 2:14 a.m.</small></span><span class="live" id="live"><i></i>On call</span></header>
+        <div class="lines" id="lines" aria-live="polite"></div>
+        <div class="controls"><button class="play" id="play"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9-5.5z"/></svg><span>Play the call</span></button><button class="quiet" id="read">Read it without sound</button></div>
+      </div>
+      <div class="side">
+        <div class="panel"><h3>Job created</h3><p class="muted">Filled in during the call, then sent to your scheduling software.</p>
+          <dl class="job"><dt>Customer</dt><dd data-k="name">Priya Raman</dd><dt>Address</dt><dd data-k="addr">48 Larch Street</dd><dt>Problem</dt><dd data-k="issue">No heat, furnace clicking</dd><dt>Equipment</dt><dd data-k="equip">Gas furnace, about 12 years old</dd><dt>Priority</dt><dd data-k="pri"><span class="pri">Emergency</span></dd></dl></div>
+        <div class="panel"><h3>Technician booked</h3><div class="slots" id="slots"><span class="slot busy">6:00</span><span class="slot" data-pick>7:30</span><span class="slot busy">9:00</span><span class="slot">11:00</span></div>
+          <p class="sms" id="sms"><b>Text to customer:</b> Hi Priya, Frostline here. Dan is booked for 7:30 am to fix your furnace. Reply 1 to confirm, or call us any time.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="does wrap">
+  <h2>A receptionist that never sleeps, sick or busy.</h2>
+  <div class="cols">
+    <article><h3>Answers every call</h3><p>Picks up in the first ring, day or night, in a natural voice. Knows your services, service area, prices and opening hours.</p></article>
+    <article><h3>Books real jobs</h3><p>Asks the right questions, checks your technicians' calendars and books the slot. Emergencies are flagged and your on-call tech is texted.</p></article>
+    <article><h3>Follows up for you</h3><p>Sends confirmations and reminders, chases unpaid quotes and asks happy customers for a review. Every call is recorded and summarised.</p></article>
+  </div>
+</section>
+
+<section class="calc">
+  <div class="wrap grid">
+    <div><h2>What missed calls cost you.</h2><p class="sub">Move the sliders to match your business. The maths is shown, nothing is guessed.</p></div>
+    <form id="calc" oninput="calc()">
+      <label><span>Calls you miss each week <b id="v-m">12</b></span><input type="range" id="m" min="1" max="60" value="12"></label>
+      <label><span>Average job value <b id="v-j">$420</b></span><input type="range" id="j" min="80" max="3000" step="10" value="420"></label>
+      <label><span>Missed callers who would have booked <b id="v-c">40%</b></span><input type="range" id="c" min="5" max="90" value="40"></label>
+      <div class="out"><small id="formula">12 calls × 40% × $420 × 4.3 weeks</small><p id="total">$8,669 a month</p></div>
+    </form>
+  </div>
+</section>
+
+<section class="cta wrap"><h2>Get this on your phone line.</h2><p>Frostline is a fictional company. AlgoraX builds AI receptionists, booking automation and websites for HVAC, plumbing and electrical companies, connected to the tools you already use.</p><a class="phone-btn" href="https://algorax-studio.netlify.app/#contact" target="_blank" rel="noopener">Talk to AlgoraX</a></section>
+</main>
+<footer><div class="wrap"><span>Frostline Heating & Air is fictional. A design demo by <a href="https://algorax-studio.netlify.app" target="_blank" rel="noopener">AlgoraX</a>.</span><span>The dial is an illustration, not real call data.</span></div></footer>
+
+<script>
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s) => document.querySelector(s);
+/* dial: -20°C .. 12°C over a 270° sweep starting bottom-left */
+const MIN = -20, MAX = 12, A0 = 135, SWEEP = 270, R = 152;
+let temp = 8;
+const pt = (deg, r) => [Math.cos(deg * Math.PI / 180) * r, Math.sin(deg * Math.PI / 180) * r];
+const ticks = $('#ticks');
+for (let v = MIN; v <= MAX; v += 2) { const a = A0 + (v - MIN) / (MAX - MIN) * SWEEP, [x1, y1] = pt(a, 170), [x2, y2] = pt(a, v % 10 === 0 ? 156 : 162);
+  ticks.insertAdjacentHTML('beforeend', `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#cfe3ee" stroke-opacity="${v % 10 === 0 ? .7 : .3}" stroke-width="${v % 10 === 0 ? 3 : 2}"/>`);
+  if (v % 10 === 0) { const [tx, ty] = pt(a, 196); ticks.insertAdjacentHTML('beforeend', `<text x="${tx}" y="${ty}" fill="#9fb3c0" font-size="15" text-anchor="middle" dominant-baseline="middle" font-family="Archivo">${v}°</text>`); } }
+function arc(a1, a2) { const [x1, y1] = pt(a1, R), [x2, y2] = pt(a2, R); return `M${x1} ${y1}A${R} ${R} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${x2} ${y2}`; }
+/* an illustration: colder nights bring more emergency calls */
+const callsPerNight = (t) => Math.round(Math.max(0, (10 - t)) * 0.9 + 1);
+let lost = 0, won = 0, timer;
+function setTemp(v, fromSlider) {
+  temp = Math.max(MIN, Math.min(MAX, Math.round(v)));
+  const a = A0 + (temp - MIN) / (MAX - MIN) * SWEEP; const [kx, ky] = pt(a, R);
+  $('#arcpath').setAttribute('d', arc(A0, Math.max(A0 + .1, a))); $('#knob').setAttribute('transform', `translate(${kx} ${ky})`);
+  $('#temp').textContent = `${temp}°`; if (!fromSlider) $('#slider').value = temp;
+  const n = callsPerNight(temp);
+  $('#hour').textContent = n <= 2 ? 'calls tonight: quiet' : n <= 8 ? `calls tonight: about ${n}` : `calls tonight: about ${n}, most are emergencies`;
+  document.documentElement.style.setProperty('--cold', Math.max(0, (6 - temp) / 26));
+  $('#frost').style.setProperty('--cold', Math.max(0, (6 - temp) / 26));
+  $('#dial').setAttribute('aria-valuetext', `${temp} degrees, about ${n} calls tonight`);
+  schedule();
+}
+function schedule() {
+  clearInterval(timer); const n = callsPerNight(temp); if (still) { lost = n; won = n; paintCount(); return; }
+  timer = setInterval(() => { spawn(); }, Math.max(260, 2600 - n * 110));
+}
+function paintCount() { $('#lost').textContent = lost; $('#won').textContent = won; }
+function spawn() {
+  const box = $('#rings'), el = document.createElement('span'), a = Math.random() * Math.PI * 2, r = 30 + Math.random() * 26;
+  el.className = 'ring'; el.style.left = (50 + Math.cos(a) * r) + '%'; el.style.top = (50 + Math.sin(a) * r) + '%';
+  el.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>';
+  box.append(el); lost++; won++; paintCount();
+  setTimeout(() => el.classList.add('ans'), 700); setTimeout(() => el.remove(), 1700);
+  if (box.children.length > 14) box.firstElementChild.remove();
+}
+const dial = $('#dial');
+function fromPointer(e) { const r = dial.getBoundingClientRect(); const x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+  let deg = Math.atan2(y, x) * 180 / Math.PI; if (deg < 0) deg += 360; let rel = deg - A0; if (rel < 0) rel += 360; if (rel > SWEEP) rel = rel > SWEEP + 45 ? 0 : SWEEP;
+  setTemp(MIN + rel / SWEEP * (MAX - MIN)); }
+dial.addEventListener('pointerdown', (e) => { dial.setPointerCapture(e.pointerId); fromPointer(e); });
+dial.addEventListener('pointermove', (e) => { if (dial.hasPointerCapture(e.pointerId)) fromPointer(e); });
+$('#slider').addEventListener('input', (e) => setTemp(+e.target.value, true));
+setTemp(8);
+/* drift the dial colder once, so the idea shows without a touch */
+if (!still) { let v = 8; const drift = setInterval(() => { v -= 1; setTemp(v); if (v <= -12) clearInterval(drift); }, 140); dial.addEventListener('pointerdown', () => clearInterval(drift), { once: true }); }
+
+/* the call */
+const SCRIPT = [
+  ['ai', 'Frostline Heating and Air, this is Ava. Are you calling about an emergency?'],
+  ['caller', 'Yes, my furnace stopped working. The house is freezing and it just keeps clicking.'],
+  ['ai', 'I\'m sorry, that\'s no fun at two in the morning. Can I take your name and address?', 'name'],
+  ['caller', 'Priya Raman, 48 Larch Street.', 'addr'],
+  ['ai', 'Thanks, Priya. Is it a gas furnace, and do you know roughly how old it is?', 'issue'],
+  ['caller', 'Gas. Maybe twelve years old.', 'equip'],
+  ['ai', 'Got it. If you smell gas, leave the house and call the gas company first. Otherwise, I can get Dan, our technician, to you at seven thirty this morning. Does that work?', 'pri'],
+  ['caller', 'Yes, please. Thank you.'],
+  ['ai', 'You\'re booked for 7:30. I\'ve just texted you the details. Stay warm, Priya.', 'slot'],
+];
+let playing = false;
+function reset() { $('#lines').innerHTML = ''; document.querySelectorAll('.job dd').forEach((d) => d.classList.remove('set')); document.querySelectorAll('.slot').forEach((s) => s.classList.remove('pick')); $('#sms').classList.remove('set'); }
+function show(i) {
+  const [who, text, set] = SCRIPT[i]; const m = document.createElement('p'); m.className = `msg ${who}`;
+  m.innerHTML = `<small>${who === 'ai' ? 'Ava (AI)' : 'Caller'}</small>${text}`; $('#lines').append(m); requestAnimationFrame(() => m.classList.add('in'));
+  $('#lines').scrollTop = 1e6;
+  if (set === 'slot') { document.querySelector('[data-pick]').classList.add('pick'); setTimeout(() => $('#sms').classList.add('set'), 600); }
+  else if (set) document.querySelector(`[data-k="${set}"]`)?.classList.add('set');
+}
+function voices() { const v = speechSynthesis.getVoices().filter((x) => /^en/.test(x.lang)); return { ai: v.find((x) => /Samantha|Google US English|Jenny|Aria|Female/i.test(x.name)) || v[0], caller: v.find((x) => /Daniel|Karen|Moira|Google UK English Female|Tessa/i.test(x.name)) || v[1] || v[0] }; }
+async function speak(i) { return new Promise((res) => { const [who, text] = SCRIPT[i]; const u = new SpeechSynthesisUtterance(text); const v = voices(); u.voice = v[who]; u.rate = who === 'ai' ? 1.02 : 1.08; u.pitch = who === 'ai' ? 1.05 : .95; u.onend = res; u.onerror = res; speechSynthesis.speak(u); }); }
+async function play(sound) {
+  if (playing) { playing = false; speechSynthesis?.cancel(); $('#play span').textContent = 'Play the call'; $('#live').classList.remove('on'); return; }
+  playing = true; reset(); $('#live').classList.add('on'); $('#play span').textContent = 'Stop';
+  for (let i = 0; i < SCRIPT.length && playing; i++) { show(i); if (sound && 'speechSynthesis' in window) await speak(i); else await new Promise((r) => setTimeout(r, still ? 0 : 1300)); }
+  playing = false; $('#live').classList.remove('on'); $('#play span').textContent = 'Play again';
+}
+$('#play').onclick = () => play(true);
+$('#read').onclick = () => { if (playing) play(false); play(false); };
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+
+/* calculator */
+/* header turns solid once the page moves */
+const bar = document.querySelector('.bar'); const solid = () => bar.classList.toggle('solid', scrollY > 40); addEventListener('scroll', solid, { passive: true }); solid();
+/* show the transcript once, silently, when the call scrolls into view */
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); if (!playing && !$('#lines').children.length) play(false); } }, { threshold: .35 }).observe($('#call'));
+function calc() { const m = +$('#m').value, j = +$('#j').value, c = +$('#c').value; const total = m * (c / 100) * j * 4.3;
+  $('#v-m').textContent = m; $('#v-j').textContent = '$' + j.toLocaleString('en-US'); $('#v-c').textContent = c + '%';
+  $('#formula').textContent = `${m} calls × ${c}% × $${j.toLocaleString('en-US')} × 4.3 weeks`; $('#total').textContent = `$${Math.round(total).toLocaleString('en-US')} a month`; }
+calc();
+</script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tribunal · Arbitration, from inbox to award</title>
+<meta name="description" content="A case workspace for arbitration: exhibits sorted, dated and bundled automatically, notices tracked, and portals for counsel, parties and arbitrators. A fictional product demo by AlgoraX.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#e7e3dc">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318223a'/%3E%3Cpath d='M16 20h32M32 20v28M22 48h20' stroke='%23e7e3dc' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='20' r='5' fill='%233f8a7d'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--stone:#e7e3dc;--stone-2:#d9d4cb;--sheet:#fbfaf7;--navy:#18223a;--navy-2:#2b3858;--ink-2:#56607a;--verd:#3f8a7d;--verd-soft:#d5e7e2;--seal:#b5412f;--amber:#c98b2b;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 17px/1.6 'Schibsted Grotesk',system-ui,sans-serif;background:var(--stone);color:var(--navy);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Young Serif',Georgia,serif;font-weight:400;line-height:1.03;letter-spacing:-.015em;text-wrap:balance}
+a{color:inherit}button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--verd);outline-offset:3px;border-radius:4px}
+.wrap{width:min(1220px,100% - 40px);margin-inline:auto}
+.bar{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px clamp(18px,4vw,44px);background:linear-gradient(var(--stone) 55%,transparent)}
+.brand{display:flex;align-items:center;gap:10px;font:400 22px 'Young Serif',serif;text-decoration:none}
+.brand svg{width:32px;height:32px}
+.bar nav{display:flex;align-items:center;gap:22px;font-size:15px}
+.bar nav a{text-decoration:none;color:var(--ink-2)}.bar nav a:hover{color:var(--navy)}
+.bar nav a.btn{color:var(--sheet)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:12px 18px;font-weight:600;font-size:15px;text-decoration:none;background:var(--navy);color:var(--sheet);transition:transform .25s var(--ease),background .2s}
+.btn:hover{transform:translateY(-1px);background:var(--navy-2)}
+.btn.ghost{background:transparent;color:var(--navy);box-shadow:inset 0 0 0 1.5px #18223a40}
+.demo{font-size:12.5px;color:var(--ink-2)}
+
+/* the desk */
+.desk{position:relative;height:560vh}
+.scene{position:sticky;top:0;height:100svh;overflow:hidden;perspective:1600px}
+.scene::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 600px at 70% 45%,#ffffff70,transparent 70%)}
+.cards{position:absolute;inset:0;transform-style:preserve-3d}
+.card{position:absolute;left:0;top:0;width:var(--cw);height:var(--ch);background:var(--sheet);border-radius:8px;box-shadow:0 1px 0 #0000000d,0 16px 30px -18px #18223a59;padding:12px 13px;font-size:11.5px;line-height:1.35;will-change:transform;transform-origin:50% 50%;overflow:hidden}
+.card .k{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:11px;padding:3px 8px;border-radius:99px;background:var(--tint);color:var(--tc)}
+.card .t{font:400 14px/1.2 'Young Serif',serif;margin-top:8px;color:var(--navy)}
+.card .d{color:var(--ink-2);margin-top:4px}
+.card .ln{height:4px;border-radius:3px;background:#18223a14;margin-top:6px}
+.card .tab{position:absolute;right:10px;top:10px;font:600 11px 'Schibsted Grotesk';color:var(--ink-2);opacity:var(--tabo,0);transition:opacity .4s}
+.copy{position:absolute;left:clamp(20px,5vw,72px);top:0;bottom:0;width:min(470px,40vw);display:flex;flex-direction:column;justify-content:center;z-index:5;pointer-events:none}
+.copy .ch{position:absolute;left:0;right:0;opacity:0;translate:0 18px;transition:opacity .5s,translate .7s var(--ease)}
+.copy .ch.on{opacity:1;translate:0 0;pointer-events:auto}
+.copy .num{font-size:14px;color:var(--verd);font-weight:600}
+.copy h1{font-size:clamp(46px,6.4vw,96px);margin-top:10px}
+.copy h2{font-size:clamp(36px,4.4vw,64px);margin-top:10px}
+.copy p{margin-top:16px;color:var(--ink-2);max-width:36ch;font-size:clamp(16px,1.3vw,18px)}
+.copy .row{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+.axis{position:absolute;height:2px;background:#18223a26;z-index:1;opacity:0;transition:opacity .5s}
+.axis.on{opacity:1}
+.lanes{position:absolute;z-index:1;display:flex;opacity:0;transition:opacity .5s;pointer-events:none}
+.lanes.on{opacity:1}
+.lanes span{font-size:12.5px;font-weight:600;color:var(--ink-2);text-align:center}
+.progress{position:absolute;right:clamp(16px,3vw,40px);bottom:28px;z-index:6;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-2)}
+.progress i{width:28px;height:5px;border-radius:9px;background:#18223a1f;transition:background .3s,width .3s}
+.progress i.on{background:var(--navy);width:44px}
+
+/* dashboard */
+.room{background:var(--navy);color:var(--sheet);padding:clamp(80px,11vw,140px) 0}
+.room h2{font-size:clamp(40px,5.6vw,82px);max-width:16ch}
+.room .sub{color:#c9cfdd;max-width:54ch;margin-top:16px}
+.app{margin-top:50px;background:#101827;border:1px solid #ffffff14;border-radius:18px;overflow:hidden;display:grid;grid-template-columns:220px 1fr;min-height:520px;box-shadow:0 40px 80px -40px #000}
+.app aside{border-right:1px solid #ffffff12;padding:18px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px;color:#aab3c7}
+.app aside b{color:var(--sheet);font:400 18px 'Young Serif';padding:4px 10px 14px}
+.app aside button{all:unset;cursor:pointer;padding:9px 10px;border-radius:8px}
+.app aside button[aria-selected=true]{background:#ffffff12;color:var(--sheet)}
+.app aside button:focus-visible{outline:2px solid var(--verd)}
+.pane{padding:24px clamp(18px,3vw,32px)}
+.pane h3{font-size:26px}
+.pane .meta{font-size:13.5px;color:#aab3c7;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.kpi{background:#ffffff08;border:1px solid #ffffff10;border-radius:12px;padding:14px}
+.kpi small{color:#aab3c7;font-size:12.5px}
+.kpi p{font:400 28px 'Young Serif';margin-top:4px}
+.bar2{height:6px;border-radius:9px;background:#ffffff14;margin-top:10px;overflow:hidden}.bar2 i{display:block;height:100%;background:var(--verd);width:0;transition:width 1.2s var(--ease)}
+.feed{margin-top:22px;display:grid;gap:8px}
+.feed div{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:10px;background:#ffffff06;font-size:14px}
+.feed div i{flex:none;width:9px;height:9px;border-radius:50%;margin-top:7px;background:var(--verd)}
+.feed div.warn i{background:var(--amber)}
+.feed small{display:block;color:#8d97ae;font-size:12.5px}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.who article{background:#ffffff08;border:1px solid #ffffff10;border-radius:12px;padding:16px;font-size:14px;color:#c9cfdd}
+.who article h4{font:400 19px 'Young Serif';color:var(--sheet);margin-bottom:6px}
+.who ul{list-style:none;display:grid;gap:5px;margin-top:8px}
+.who li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--verd);margin-right:8px;translate:0 -2px}
+.tl{margin-top:20px;display:grid;gap:0;border-left:2px solid #ffffff1a;padding-left:18px}
+.tl div{position:relative;padding:10px 0;font-size:14px;color:#c9cfdd}
+.tl div::before{content:"";position:absolute;left:-25px;top:16px;width:12px;height:12px;border-radius:50%;background:#101827;border:2px solid var(--verd)}
+.tl div.done::before{background:var(--verd)}
+.tl b{color:var(--sheet);font-weight:600}
+
+.trust{padding:clamp(80px,10vw,130px) 0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,90px)}
+.trust h2{font-size:clamp(38px,4.8vw,70px)}
+.trust ul{list-style:none;display:grid;gap:0;border-top:1.5px solid var(--navy)}
+.trust li{padding:18px 0;border-bottom:1px solid #18223a22;display:grid;grid-template-columns:200px 1fr;gap:16px}
+.trust li b{font:400 20px 'Young Serif'}
+.trust li span{color:var(--ink-2)}
+.cta{background:var(--verd);color:var(--sheet);padding:clamp(70px,9vw,120px) 0;text-align:left}
+.cta h2{font-size:clamp(40px,6vw,92px);max-width:14ch}
+.cta p{margin-top:16px;max-width:50ch;color:#e4f0ec}
+.cta .btn{background:var(--sheet);color:var(--navy);margin-top:28px}
+footer{padding:28px 0 40px;font-size:13.5px;color:var(--ink-2)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+
+@media (max-width:860px){
+  .bar nav a:not(.btn){display:none}.demo{display:none}
+  .copy{left:20px;right:20px;width:auto;top:74px;bottom:auto;height:46svh;justify-content:flex-start}
+  .copy h1{font-size:40px}.copy h2{font-size:31px}.copy p{font-size:15.5px;margin-top:10px}
+  .card .tab{display:none}
+  .card{font-size:10px;padding:8px 9px}.card .t{font-size:11.5px}.card .ln:nth-of-type(n+3){display:none}
+  .app{grid-template-columns:1fr}.app aside{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid #ffffff12}.app aside b{display:none}.app aside button{white-space:nowrap}
+  .kpis{grid-template-columns:repeat(2,1fr)}.who{grid-template-columns:1fr}
+  .trust{grid-template-columns:1fr}.trust li{grid-template-columns:1fr;gap:2px}
+  .progress{left:20px;right:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#top" aria-label="Tribunal, home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#18223a"/><path d="M16 20h32M32 20v28M22 48h20" stroke="#e7e3dc" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="20" r="5" fill="#3f8a7d"/></svg>Tribunal</a>
+  <nav aria-label="Main"><span class="demo">Fictional product · demo by <a href="https://algorax-studio.netlify.app" target="_blank" rel="noopener">AlgoraX</a></span><a href="#room">Workspace</a><a href="#trust">Security</a><a class="btn" href="#start">Start a case</a></nav>
+</header>
+
+<main id="top">
+<section class="desk" id="desk" aria-label="How Tribunal organises a case">
+  <div class="scene" id="scene">
+    <div class="axis" id="axis"></div>
+    <div class="lanes" id="lanes"></div>
+    <div class="cards" id="cards" aria-hidden="true"></div>
+    <div class="copy">
+      <div class="ch on" data-c="0"><p class="num">Arbitration case workspace</p><h1>From a messy inbox to a hearing bundle.</h1><p>Counsel send you 40 emails, three contracts and a folder of photos. Scroll, and watch Tribunal put them in order.</p><div class="row"><a class="btn" href="#start">Start a case</a><a class="btn ghost" href="#room">See the workspace</a></div></div>
+      <div class="ch" data-c="1"><p class="num">1 · Sort</p><h2>Every exhibit, filed by type.</h2><p>Drop in emails, PDFs and photos. Tribunal reads each one and files it as correspondence, contract, invoice, witness statement or evidence.</p></div>
+      <div class="ch" data-c="2"><p class="num">2 · Date</p><h2>One timeline both sides agree on.</h2><p>Dates are pulled from each document and laid out in order. Disputed dates are flagged for counsel, never guessed.</p></div>
+      <div class="ch" data-c="3"><p class="num">3 · Bundle</p><h2>Paginated, indexed, ready to serve.</h2><p>The hearing bundle builds itself: tabbed, page-numbered, with an index the tribunal can cite. Regenerate it in seconds when something new arrives.</p></div>
+      <div class="ch" data-c="4"><p class="num">4 · Decide</p><h2>AI does the filing. People make the decisions.</h2><p>Arbitrators, counsel and parties each see only what their role allows. Every notice is tracked to delivery.</p><div class="row"><a class="btn" href="#room">Open the workspace</a></div></div>
+    </div>
+    <div class="progress" aria-hidden="true"><span id="plabel">Inbox</span><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+</section>
+
+<section class="room" id="room">
+  <div class="wrap">
+    <h2>One workspace for the whole matter.</h2>
+    <p class="sub">Click through a sample case. Everything here is example data for this demo.</p>
+    <div class="app">
+      <aside role="tablist" aria-label="Workspace sections"><b>Halvorsen v. Kestrel</b>
+        <button role="tab" aria-selected="true" data-p="overview">Overview</button><button role="tab" aria-selected="false" data-p="timeline">Timeline</button><button role="tab" aria-selected="false" data-p="parties">Parties and roles</button><button role="tab" aria-selected="false" data-p="notices">Notices</button>
+      </aside>
+      <div class="pane" id="pane" role="tabpanel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap trust" id="trust">
+  <h2>Built for confidential disputes.</h2>
+  <ul>
+    <li><b>Role-based access</b><span>Arbitrators, counsel, parties and experts each get their own view. Nobody sees a document they are not entitled to.</span></li>
+    <li><b>Verified identities</b><span>Email and phone verification before anyone joins a case.</span></li>
+    <li><b>Notice tracking</b><span>Every notice records when it was sent, delivered and opened, by email and SMS.</span></li>
+    <li><b>Full audit trail</b><span>Every upload, view and change is logged with a timestamp and cannot be edited.</span></li>
+    <li><b>Human decisions</b><span>AI organises and drafts. Only authorised people issue directions, orders and awards.</span></li>
+  </ul>
+</section>
+
+<section class="cta" id="start"><div class="wrap"><h2>Run your next arbitration in one place.</h2><p>Tribunal is a fictional product built by AlgoraX to show what we make for arbitration centres, law firms and in-house legal teams. We can build yours, or connect it to the tools you already use.</p><a class="btn" href="https://algorax-studio.netlify.app/#contact" target="_blank" rel="noopener">Talk to AlgoraX about your build</a></div></section>
+</main>
+<footer><div class="wrap"><span>Tribunal is fictional. A product design demo by <a href="https://algorax-studio.netlify.app" target="_blank" rel="noopener">AlgoraX</a>. Case names and figures are examples.</span><span>Web, software and AI for legal teams</span></div></footer>
+
+<script>
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s) => document.querySelector(s);
+const TYPES = {
+  corr: ['Correspondence', '#e3e8f6', '#2b3858'], contract: ['Contract', '#d5e7e2', '#24594f'], invoice: ['Invoice', '#f6e9d2', '#8a5a12'],
+  witness: ['Witness statement', '#f4dcd6', '#8d2f20'], evidence: ['Evidence', '#e6e1f1', '#4a3a7a'],
+};
+const ORDER = ['contract', 'corr', 'invoice', 'witness', 'evidence'];
+const DOCS = [
+  ['contract', 'Supply agreement', '3 Feb 2025'], ['corr', 'Re: delayed shipment', '18 Mar 2025'], ['invoice', 'Invoice 4471', '2 Apr 2025'],
+  ['corr', 'Notice of breach', '29 Apr 2025'], ['evidence', 'Warehouse photos', '6 May 2025'], ['contract', 'Variation no. 1', '12 May 2025'],
+  ['invoice', 'Invoice 4502', '1 Jun 2025'], ['corr', 'Without prejudice offer', '20 Jun 2025'], ['witness', 'Statement of M. Kestrel', '14 Jul 2025'],
+  ['evidence', 'Shipping log export', '22 Jul 2025'], ['corr', 'Notice of arbitration', '5 Aug 2025'], ['witness', 'Statement of A. Halvorsen', '1 Sep 2025'],
+  ['invoice', 'Credit note 88', '9 Sep 2025'], ['evidence', 'Expert report on defects', '30 Sep 2025'],
+];
+const box = $('#cards'); const cards = DOCS.map(([k, t, d], i) => {
+  const [label, tint, tc] = TYPES[k]; const el = document.createElement('div'); el.className = 'card';
+  el.style.setProperty('--tint', tint); el.style.setProperty('--tc', tc);
+  el.innerHTML = `<span class="k">${label}</span><span class="tab">Tab ${i + 1}</span><p class="t">${t}</p><p class="d">${d}</p><div class="ln" style="width:92%"></div><div class="ln" style="width:78%"></div><div class="ln" style="width:85%"></div><div class="ln" style="width:60%"></div>`;
+  box.append(el); return { el, k, i, seed: Math.sin(i * 91.7) * 0.5 + 0.5, seed2: Math.cos(i * 37.3) * 0.5 + 0.5 };
+});
+const byDate = [...cards]; // documents are listed in date order already
+let W, H, cw, ch, phone;
+function sizes() {
+  W = innerWidth; H = innerHeight; phone = W <= 860;
+  cw = phone ? 92 : Math.min(176, W * .12); ch = cw * 1.3;
+  document.documentElement.style.setProperty('--cw', cw + 'px'); document.documentElement.style.setProperty('--ch', ch + 'px');
+}
+/* the area the cards live in: right of the copy on desktop, under it on phones */
+function area() { return phone ? { x: 14, y: H * .5, w: W - 28, h: H * .46 } : { x: W * .42, y: H * .13, w: W * .54, h: H * .76 }; }
+function pose(c, phase) {
+  const a = area();
+  if (phase === 0) { // scattered on the desk
+    const x = a.x + c.seed * (a.w - cw), y = a.y + c.seed2 * (a.h - ch);
+    return { x, y, r: (c.seed - .5) * 46, z: c.i * 2, s: 1 };
+  }
+  if (phase === 1) { // lanes by type
+    const lane = ORDER.indexOf(c.k), inLane = cards.filter((o) => o.k === c.k).indexOf(c);
+    const lw = a.w / 5, x = a.x + lane * lw + (lw - cw * .86) / 2, y = a.y + 30 + inLane * (ch * (phone ? .3 : .42));
+    return { x, y, r: 0, z: inLane * 4, s: .86 };
+  }
+  if (phase === 2) { // timeline
+    const n = byDate.indexOf(c), s = phone ? .52 : .6, step = a.w / 7.5, top = n % 2 === 0, col = Math.floor(n / 2);
+    const axisY = a.y + a.h * (phone ? .34 : .42), x = a.x + col * step + (top ? 0 : step / 2) - cw * (1 - s) / 2;
+    const y = top ? axisY - ch * s - 14 - ch * (1 - s) / 2 : axisY + 14 - ch * (1 - s) / 2;
+    return { x, y, r: 0, z: n, s };
+  }
+  if (phase === 3) { // stacked bundle, fanned slightly
+    const n = c.i, x = a.x + a.w / 2 - cw / 2 + n * (phone ? 3 : 5), y = a.y + a.h / 2 - ch / 2 - n * (phone ? 3 : 5);
+    return { x, y, r: -4 + n * .3, z: n * 3, s: 1.05 };
+  }
+  // closed bundle, lifted
+  const x = a.x + a.w / 2 - cw / 2 + c.i * 1.2, y = a.y + a.h / 2 - ch / 2 - c.i * 1.2;
+  return { x, y, r: -6, z: c.i, s: 1.12 };
+}
+const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const LABELS = ['Inbox', 'Sorted', 'Timeline', 'Bundle', 'Ready'];
+let goal = 0, cur = 0, last = performance.now(), shownCh = -1;
+function progress() { const d = $('#desk'); const r = d.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (d.offsetHeight - innerHeight))); }
+/* hold, then travel: each chapter rests for most of its span and moves only near the end */
+function phaseAt(p) { const seg = p * 4; const i = Math.min(3, Math.floor(seg)); const f = seg - i; const t = f < .55 ? 0 : ease((f - .55) / .45); return [i, t, Math.round(seg - .25 < 0 ? 0 : Math.min(4, Math.floor(seg + .45)))]; }
+function paint() {
+  const [i, t, chap] = phaseAt(Math.min(.9999, cur));
+  cards.forEach((c) => {
+    const a = pose(c, i), b = pose(c, i + 1), k = still ? 1 : Math.min(1, Math.max(0, t * 1.25 - c.i * .018));
+    const x = lerp(a.x, b.x, k), y = lerp(a.y, b.y, k), r = lerp(a.r, b.r, k), s = lerp(a.s, b.s, k), lift = Math.sin(k * Math.PI) * 60;
+    c.el.style.transform = `translate3d(${x}px,${y}px,${lift}px) rotate(${r}deg) scale(${s})`;
+    c.el.style.zIndex = Math.round(lerp(a.z, b.z, k));
+    c.el.style.setProperty('--tabo', (i >= 3 || (i === 2 && k > .5)) ? 1 : 0);
+  });
+  const a = area(); const ax = $('#axis'); ax.style.left = a.x + 'px'; ax.style.width = a.w + 'px'; ax.style.top = (a.y + a.h * (phone ? .34 : .42)) + 'px';
+  ax.classList.toggle('on', chap === 2);
+  const ln = $('#lanes'); ln.style.left = a.x + 'px'; ln.style.width = a.w + 'px'; ln.style.top = (a.y - 2) + 'px'; ln.classList.toggle('on', chap === 1);
+  if (chap !== shownCh) { shownCh = chap; document.querySelectorAll('.ch').forEach((e) => e.classList.toggle('on', +e.dataset.c === chap));
+    document.querySelectorAll('.progress i').forEach((e, k) => e.classList.toggle('on', k === chap)); $('#plabel').textContent = LABELS[chap]; }
+}
+function lanes() { $('#lanes').innerHTML = ORDER.map((k) => `<span style="flex:1">${TYPES[k][0].replace(' statement', '')}</span>`).join(''); }
+function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; goal = progress(); if (Math.abs(goal - cur) > .0004 || shownCh < 0) { cur = still ? goal : cur + (goal - cur) * (1 - Math.exp(-dt * 6)); paint(); } requestAnimationFrame(frame); }
+addEventListener('resize', () => { sizes(); paint(); });
+sizes(); lanes(); paint(); requestAnimationFrame(frame);
+
+/* workspace demo */
+const PANES = {
+  overview: () => `<h3>Halvorsen Logistics v. Kestrel Components</h3><p class="meta">Commercial supply dispute · Seat: London · Sole arbitrator</p>
+    <div class="kpis"><div class="kpi"><small>Case progress</small><p>68%</p><div class="bar2"><i style="--w:68%"></i></div></div><div class="kpi"><small>Exhibits</small><p>214</p></div><div class="kpi"><small>Next deadline</small><p>9 days</p></div><div class="kpi"><small>Hearing</small><p>3 Mar</p></div></div>
+    <div class="feed"><div><i></i><span>Statement of defence uploaded by counsel for Kestrel<small>12 minutes ago</small></span></div><div><i></i><span>Procedural Order 2 delivered to all parties by email and SMS<small>1 hour ago</small></span></div><div class="warn"><i></i><span>Two exhibits have conflicting dates. Counsel asked to confirm.<small>Yesterday</small></span></div><div><i></i><span>Hearing bundle regenerated: 1,206 pages, 214 tabs<small>Yesterday</small></span></div></div>`,
+  timeline: () => `<h3>Procedural timeline</h3><p class="meta">Directions from Procedural Order 1</p><div class="tl"><div class="done"><b>5 Aug</b> Notice of arbitration served</div><div class="done"><b>2 Sep</b> Arbitrator appointed and accepted</div><div class="done"><b>30 Oct</b> Statement of claim</div><div class="done"><b>15 Dec</b> Statement of defence</div><div><b>12 Jan</b> Document production</div><div><b>9 Feb</b> Witness statements exchanged</div><div><b>3 Mar</b> Hearing, 3 days, hybrid</div><div><b>Within 90 days</b> Final award</div></div>`,
+  parties: () => `<h3>Parties and roles</h3><p class="meta">Each role sees a different workspace</p><div class="who"><article><h4>Arbitrator</h4>Sees everything filed. Issues orders and the award.<ul><li>Draft and sign orders</li><li>Private notes</li><li>Deadline control</li></ul></article><article><h4>Counsel</h4>Files for their client and sees what has been served.<ul><li>Upload and tag exhibits</li><li>Request extensions</li><li>Bundle download</li></ul></article><article><h4>Parties</h4>Follow progress in plain language.<ul><li>Status and next step</li><li>Secure messages</li><li>Invoices and deposits</li></ul></article></div>`,
+  notices: () => `<h3>Notices</h3><p class="meta">Every notice, tracked to delivery</p><div class="feed"><div><i></i><span><b>Procedural Order 2</b> · delivered to 6 of 6 recipients, opened by 5<small>Sent 1 hour ago by email and SMS</small></span></div><div class="warn"><i></i><span><b>Request for documents</b> · delivered to 3 of 4. One email bounced; SMS delivered.<small>Sent yesterday</small></span></div><div><i></i><span><b>Hearing logistics</b> · delivered to 6 of 6<small>Sent 3 days ago</small></span></div></div>`,
+};
+const pane = $('#pane');
+function show(k) { const go = () => { pane.innerHTML = PANES[k](); requestAnimationFrame(() => pane.querySelectorAll('.bar2 i').forEach((b) => b.style.width = b.style.getPropertyValue('--w'))); };
+  document.startViewTransition && !still ? document.startViewTransition(go) : go();
+  document.querySelectorAll('.app aside button').forEach((b) => b.setAttribute('aria-selected', b.dataset.p === k)); }
+document.querySelectorAll('.app aside button').forEach((b) => b.onclick = () => show(b.dataset.p));
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { show('overview'); o.disconnect(); } }, { threshold: .3 }).observe($('#room'));
+pane.innerHTML = PANES.overview();
+</script>
+</body>
+</html>
