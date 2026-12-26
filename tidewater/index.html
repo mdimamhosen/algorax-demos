@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tidewater Movers · Pack the truck before we arrive</title>
+<meta name="description" content="A moving company site in 3D: choose your home and the big items, watch them load into the truck, and get the truck size, crew, hours and a fixed price. A fictional demo by AlgoraX.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#173a4a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23173a4a'/%3E%3Crect x='14' y='20' width='30' height='22' rx='2' fill='%23c9a26b'/%3E%3Cpath d='M44 28h7l5 7v7H44z' fill='%2393c5bd'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--tide:#173a4a;--glass:#93c5bd;--kraft:#c9a26b;--foam:#eef4f1;--ink:#14262e;--ink-2:#4b5f66;--pad:clamp(16px,2.6vw,40px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;font:400 16px/1.5 Manrope,system-ui,sans-serif;color:var(--ink);background:#cfe2dc}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+header{position:fixed;inset:0 0 auto;z-index:2;padding:var(--pad);display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.brand{font:400 28px/1 'Young Serif',Georgia,serif;color:var(--tide);display:flex;align-items:center;gap:10px}
+.brand i{width:26px;height:14px;border-radius:0 0 14px 14px;border:4px solid var(--tide);border-top:0}
+.algo{font-size:12.5px;color:var(--ink-2);text-align:right}.algo a{color:inherit}
+.title{position:fixed;z-index:2;left:var(--pad);top:clamp(90px,16vh,160px);max-width:min(520px,42vw);pointer-events:none}
+h1{font:400 clamp(46px,5vw,80px)/.98 'Young Serif',Georgia,serif;color:var(--tide);text-wrap:balance;letter-spacing:-.01em}
+.title p{margin-top:14px;max-width:40ch;font-size:17px;color:var(--ink-2)}
+.card{position:fixed;z-index:2;right:var(--pad);top:50%;transform:translateY(-50%);width:min(400px,100vw - 2*var(--pad));background:var(--foam);border-radius:22px;padding:20px;box-shadow:0 40px 70px -40px #173a4a99;display:flex;flex-direction:column;gap:14px}
+.lab{font-weight:700;font-size:14px;display:flex;justify-content:space-between}.lab span{color:var(--ink-2);font-weight:500}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#dce8e3;border-radius:14px;padding:4px;margin-top:6px}
+.seg button{font:700 13.5px Manrope;border:0;background:none;border-radius:10px;min-height:44px;cursor:pointer;color:var(--ink-2)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--tide);box-shadow:0 4px 12px -6px #173a4a66}
+.items{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.items button{font:600 13.5px Manrope;border:1.5px solid #14262e22;background:#fff;border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer;color:var(--ink)}
+.items button[aria-pressed=true]{border-color:var(--tide);background:var(--tide);color:#fff}
+.fill{height:12px;border-radius:999px;background:#dce8e3;overflow:hidden;margin-top:8px}.fill i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--glass),var(--kraft));border-radius:inherit;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.out{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.out div{background:#fff;border-radius:14px;padding:10px 12px}
+.out b{display:block;font:400 22px/1.05 'Young Serif';color:var(--tide)}.out small{font-size:12px;color:var(--ink-2)}
+.cta{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--tide);color:#fff;border-radius:16px;padding:12px 12px 12px 16px}
+.cta b{font:400 30px/1 'Young Serif';font-variant-numeric:tabular-nums}.cta small{display:block;font-size:12px;color:#b9d6d0}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--glass);color:var(--tide);font:800 15px Manrope;cursor:pointer}
+:focus-visible{outline:3px solid var(--kraft);outline-offset:3px}
+dialog{border:0;border-radius:20px;padding:24px;max-width:min(460px,94vw);color:var(--ink)}
+dialog::backdrop{background:#173a4a99;backdrop-filter:blur(6px)}
+dialog h2{font:400 34px/1 'Young Serif';color:var(--tide)}dialog p{margin-top:10px;color:var(--ink-2)}
+dialog input{width:100%;margin-top:10px;border:1.5px solid #14262e26;border-radius:12px;min-height:48px;padding:0 14px;font:inherit}
+.row{display:flex;gap:10px;margin-top:14px;justify-content:flex-end}.ghost{background:none;border:0;font:700 15px Manrope;min-height:46px;padding:0 12px;cursor:pointer;color:var(--ink-2)}
+.ok{margin-top:12px;font-weight:700;color:#2e7a4d}
+@media(max-width:860px){.card{top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:none;right:12px;left:12px;width:auto;padding:14px;gap:9px}
+ .title{top:70px;max-width:none;right:var(--pad)}h1{font-size:36px}.title p{display:none}.algo{display:none}.items button{min-height:36px;font-size:12.5px;padding:0 11px}.out b{font-size:18px}.cta b{font-size:24px}.seg button{min-height:38px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="3D moving truck with boxes and furniture loading into it"></canvas>
+<header><div class="brand"><i></i>Tidewater Movers</div><div class="algo">Fictional moving company · demo by <a href="https://algorax.onrender.com" target="_blank" rel="noopener">AlgoraX</a></div></header>
+<div class="title"><h1>Pack the truck before we arrive.</h1><p>Tell us your home and the big pieces. Watch them load, and see the truck, the crew and a fixed price that will not change on the day.</p></div>
+<aside class="card" aria-label="Your move">
+  <div><p class="lab" id="hl">Moving from</p><div class="seg" id="home" role="group" aria-labelledby="hl"><button data-h="0" aria-pressed="false">Studio</button><button data-h="1" aria-pressed="true">1 bed</button><button data-h="2" aria-pressed="false">2 bed</button><button data-h="3" aria-pressed="false">3 bed</button></div></div>
+  <div><p class="lab" id="il">Big items</p><div class="items" id="items" role="group" aria-labelledby="il">
+    <button data-i="sofa" aria-pressed="true">Sofa</button><button data-i="bed" aria-pressed="true">Double bed</button><button data-i="fridge" aria-pressed="false">Fridge</button><button data-i="ward" aria-pressed="false">Wardrobe</button><button data-i="piano" aria-pressed="false">Piano</button><button data-i="desk" aria-pressed="false">Desk</button></div></div>
+  <div><p class="lab">Truck space used <span id="pct">0%</span></p><div class="fill"><i id="bar"></i></div></div>
+  <div class="out" aria-live="polite"><div><b id="o1">Luton van</b><small>truck</small></div><div><b id="o2">2 movers</b><small>crew</small></div><div><b id="o3">4 hours</b><small>on the day</small></div></div>
+  <div class="cta"><div><b id="price">£480</b><small>fixed price, example rates</small></div><button class="btn" id="book">Hold this date</button></div>
+</aside>
+<dialog id="dlg"><h2>Hold your moving date</h2><p>We keep the truck and crew for you for 48 hours. A mover calls to confirm stairs, parking and anything fragile.</p><input aria-label="Moving date" type="date"><input aria-label="Phone" type="tel" placeholder="Phone"><p class="ok" id="ok" hidden>Date held. We will call within the hour.</p><div class="row"><button class="ghost" id="x">Close</button><button class="btn" id="send">Hold date</button></div></dialog>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three'; import { realism, phModel } from '../real.js'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'; import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches, portrait = () => innerWidth / innerHeight < .9;
+const r = new T.WebGLRenderer({ canvas: $('c'), antialias: true }); r.toneMapping = T.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .3, 300); scene.background = new T.Color(0xcfe2dc); scene.fog = new T.Fog(0xcfe2dc, 40, 110);
+scene.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .6;
+scene.add(new T.HemisphereLight(0xf4fbff, 0x7d8a6e, .9));
+const sun = new T.DirectionalLight(0xfff1dc, 2.6); sun.position.set(14, 22, 12); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16 }); sun.shadow.bias = -.0004; scene.add(sun);
+function tex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; }
+const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(5);
+const kraftT = tex(128, 128, (g, w, h) => { g.fillStyle = '#c9a26b'; g.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(90,60,20,${rnd() * .08})`; g.fillRect(rnd() * w, rnd() * h, 2, 1); } g.fillStyle = '#b88f58'; g.fillRect(0, h / 2 - 9, w, 18); g.fillStyle = '#173a4a'; g.font = 'bold 13px sans-serif'; g.fillText('FRAGILE', 8, 26); });
+const sideT = tex(1024, 256, (g, w, h) => { g.fillStyle = '#f4f7f5'; g.fillRect(0, 0, w, h); g.fillStyle = '#173a4a'; g.fillRect(0, h - 46, w, 46); g.font = '400 92px Georgia'; g.fillText('Tidewater', 60, 128); g.font = '700 30px sans-serif'; g.fillStyle = '#4b5f66'; g.fillText('MOVERS  ·  FIXED PRICES', 64, 172); g.strokeStyle = '#93c5bd'; g.lineWidth = 14; g.beginPath(); g.arc(860, 30, 90, .35 * Math.PI, .65 * Math.PI); g.stroke(); });
+const M = { ground: new T.MeshStandardMaterial({ color: 0x9aa79a, roughness: 1 }), road: new T.MeshStandardMaterial({ color: 0x5d6466, roughness: .9 }), line: new T.MeshStandardMaterial({ color: 0xf0ead8, roughness: .8 }),
+  body: new T.MeshStandardMaterial({ color: 0xf4f7f5, roughness: .45 }), side: new T.MeshStandardMaterial({ map: sideT, roughness: .45 }), cab: new T.MeshPhysicalMaterial({ color: 0x173a4a, roughness: .3, clearcoat: 1 }),
+  glass: new T.MeshPhysicalMaterial({ color: 0x20323a, roughness: .05, metalness: .3, clearcoat: 1 }), tyre: new T.MeshStandardMaterial({ color: 0x1c1f21, roughness: .9 }), hub: new T.MeshStandardMaterial({ color: 0xc7cdd1, metalness: .8, roughness: .3 }),
+  inside: new T.MeshStandardMaterial({ color: 0xb99d76, roughness: .9, side: T.DoubleSide }), box: new T.MeshStandardMaterial({ map: kraftT, roughness: .9 }), ramp: new T.MeshStandardMaterial({ color: 0x9aa3a8, metalness: .7, roughness: .4 }) };
+const add = (p, geo, mat, x, y, z, o = {}) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = o.cast ?? true; m.receiveShadow = true; if (o.r) m.rotation.set(...o.r); p.add(m); return m; };
+add(scene, new T.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), M.ground, 0, 0, 0, { cast: false });
+add(scene, new T.PlaneGeometry(200, 9).rotateX(-Math.PI / 2), M.road, 0, .01, 0, { cast: false });
+for (let x = -60; x < 60; x += 5) add(scene, new T.PlaneGeometry(2.4, .18).rotateX(-Math.PI / 2), M.line, x, .02, 2.9, { cast: false });
+/* truck: open cargo box (back and one side cut away visually), cab at +x */
+const truck = new T.Group(); scene.add(truck);
+const L = 9, Wd = 3.6, Hh = 3.6, floorY = 1.25;
+add(truck, new T.BoxGeometry(L, .2, Wd), M.inside, 0, floorY, 0);
+add(truck, new T.BoxGeometry(L, Hh, .12), M.side, 0, floorY + Hh / 2, -Wd / 2);
+add(truck, new T.BoxGeometry(.12, Hh, Wd), M.body, L / 2, floorY + Hh / 2, 0);
+add(truck, new T.BoxGeometry(L, .12, Wd), M.body, 0, floorY + Hh, 0, { cast: true });
+const nearWall = add(truck, new T.BoxGeometry(L, Hh, .12), new T.MeshPhysicalMaterial({ color: 0xf4f7f5, transparent: true, opacity: .07, roughness: .2, depthWrite: false }), 0, floorY + Hh / 2, Wd / 2, { cast: false });
+for (const x of [-L / 2, L / 2]) add(truck, new T.BoxGeometry(.14, Hh, .14), M.body, x, floorY + Hh / 2, Wd / 2); add(truck, new T.BoxGeometry(L, .14, .14), M.body, 0, floorY + Hh, Wd / 2); add(truck, new T.BoxGeometry(L, .3, .14), M.cab, 0, floorY + .05, Wd / 2);
+const inner = new T.Mesh(new T.BoxGeometry(L - .1, Hh - .1, .02), M.inside); inner.position.set(0, floorY + Hh / 2, -Wd / 2 + .08); truck.add(inner);
+add(truck, new RoundedBoxGeometry(2.8, 2.9, Wd - .1, 4, .35), M.cab, L / 2 + 1.55, 1.2 + 1.45, 0);
+add(truck, new T.BoxGeometry(.08, 1.1, Wd - .6), M.glass, L / 2 + 2.96, 3.15, 0, { cast: false }); for (const z of [1, -1]) add(truck, new T.BoxGeometry(1.1, .9, .08), M.glass, L / 2 + 1.9, 3.2, z * (Wd / 2 - .02), { cast: false });
+add(truck, new T.BoxGeometry(L + 3, .35, Wd - .4), M.tyre, .8, .95, 0);
+for (const x of [-2.8, -1.6, 3.9 + 1.5]) for (const z of [1.55, -1.55]) { const w = add(truck, new T.CylinderGeometry(.62, .62, .45, 24).rotateX(Math.PI / 2), M.tyre, x, .62, z); add(w, new T.CylinderGeometry(.3, .3, .47, 16).rotateX(Math.PI / 2), M.hub, 0, 0, 0); }
+const ramp = add(truck, new T.BoxGeometry(3, .08, 2), M.ramp, -L / 2 - 1.4, floorY / 2, 0, { r: [0, 0, -.42] });
+truck.position.set(0, 0, -1);
+/* cargo: a pool of boxes + furniture pieces that drop into slots */
+const furn = {
+  sofa: () => { const g = new T.Group(); const m = new T.MeshStandardMaterial({ color: 0x6f8f86, roughness: .85 }); add(g, new RoundedBoxGeometry(2.2, .5, .95, 3, .12), m, 0, .45, 0); add(g, new RoundedBoxGeometry(2.2, .8, .25, 3, .1), m, 0, .85, -.36); for (const s of [-1, 1]) add(g, new RoundedBoxGeometry(.25, .6, .95, 3, .1), m, s * 1.1, .6, 0); return [g, 2.3, 1]; },
+  bed: () => { const g = new T.Group(); add(g, new RoundedBoxGeometry(1.6, .35, 2, 3, .1), new T.MeshStandardMaterial({ color: 0xece6da, roughness: .9 }), 0, .55, 0); add(g, new T.BoxGeometry(1.7, .35, 2.1), new T.MeshStandardMaterial({ color: 0x7a5c41, roughness: .7 }), 0, .2, 0); add(g, new T.BoxGeometry(1.7, 1, .12), new T.MeshStandardMaterial({ color: 0x7a5c41, roughness: .7 }), 0, .6, -1.05); return [g, 1.7, 2.1]; },
+  fridge: () => { const g = new T.Group(); add(g, new RoundedBoxGeometry(.8, 1.85, .75, 3, .06), new T.MeshStandardMaterial({ color: 0xdfe3e4, metalness: .4, roughness: .3 }), 0, .93, 0); return [g, .8, .8]; },
+  ward: () => { const g = new T.Group(); add(g, new T.BoxGeometry(1.4, 2.1, .6), new T.MeshStandardMaterial({ color: 0x9b7a56, roughness: .7 }), 0, 1.05, 0); add(g, new T.BoxGeometry(.02, 1.9, .62), new T.MeshStandardMaterial({ color: 0x5a4632 }), 0, 1.05, 0); return [g, 1.4, .6]; },
+  piano: () => { const g = new T.Group(); const m = new T.MeshPhysicalMaterial({ color: 0x101214, roughness: .2, clearcoat: 1 }); add(g, new T.BoxGeometry(1.5, 1.25, .6), m, 0, .62, 0); add(g, new T.BoxGeometry(1.5, .06, .3), new T.MeshStandardMaterial({ color: 0xf4f1ea }), 0, .78, .42); return [g, 1.5, .9]; },
+  desk: () => { const g = new T.Group(); const m = new T.MeshStandardMaterial({ color: 0xc9b08a, roughness: .7 }); add(g, new T.BoxGeometry(1.4, .06, .7), m, 0, .75, 0); for (const x of [-.65, .65]) for (const z of [-.3, .3]) add(g, new T.BoxGeometry(.06, .72, .06), m, x, .36, z); return [g, 1.4, .7]; },
+};
+const REAL = { sofa: ['sofa_02', 2.2], bed: ['vintage_day_bed', 2.05], ward: ['modern_wooden_cabinet', 1.9], desk: ['metal_office_desk', 1.4] };
+const VOL = { sofa: 6, bed: 7, fridge: 3, ward: 6, piano: 5, desk: 3 }, BOXES = [10, 18, 28, 40], HOMEV = [6, 12, 20, 30];
+const cargo = new T.Group(); truck.add(cargo); let pieces = []; let dropT0 = 0;
+const boxGeo = new RoundedBoxGeometry(.75, .6, .6, 2, .04), boxPool = new T.InstancedMesh(boxGeo, M.box, 60); boxPool.castShadow = boxPool.receiveShadow = true; cargo.add(boxPool);
+const boxTargets = [], dummy = new T.Object3D();
+phModel('cardboard_box_01', .72).then(w => { w.updateMatrixWorld(true); let mesh; w.traverse(m => { if (m.isMesh && !mesh) mesh = m; }); if (!mesh) return;
+  const g = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld); boxPool.geometry = g; boxPool.material = mesh.material; }).catch(() => {});
+function layout(home, sel) {
+  for (const p of pieces) cargo.remove(p.obj); pieces = [];
+  /* furniture front to back, from the cab wall (x = +L/2) toward the doors */
+  let x = L / 2 - .35, z = -Wd / 2 + .3, rowW = 0;
+  for (const k of sel) { const [obj, w, d] = furn[k](); const ww = Math.max(w, d) > 1.8 ? w : w; if (z + d > Wd / 2 - .2) { x -= rowW + .15; z = -Wd / 2 + .3; rowW = 0; }
+    const tx = x - (k === 'sofa' || k === 'bed' ? d : w) / 2, tz = z + (k === 'sofa' || k === 'bed' ? w : d) / 2; if (k === 'sofa' || k === 'bed') obj.rotation.y = Math.PI / 2;
+    z += (k === 'sofa' || k === 'bed' ? w : d) + .12; rowW = Math.max(rowW, k === 'sofa' || k === 'bed' ? d : w); obj.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } });
+    const real = REAL[k]; if (real) phModel(real[0], real[1]).then(m => { obj.clear(); obj.add(m); }).catch(() => {});
+    obj.userData.goal = new T.Vector3(tx, floorY + .1, tz); obj.position.set(tx - 6, floorY + 4, tz); cargo.add(obj); pieces.push({ obj, delay: pieces.length * .18 }); }
+  /* boxes stack in the remaining length */
+  const nb = BOXES[home]; boxTargets.length = 0; let bx = x - rowW - .5, by = 0, bz = 0; const cols = 5;
+  for (let i = 0; i < nb; i++) { const c = i % cols, layer = Math.floor(i / cols) % 4, row = Math.floor(i / (cols * 4)); boxTargets.push(new T.Vector3(bx - row * .8, floorY + .4 + layer * .62, -Wd / 2 + .45 + c * .66)); }
+  boxPool.count = nb; dropT0 = performance.now();
+}
+let home = 1; const sel = new Set(['sofa', 'bed']);
+function quote() {
+  const v = HOMEV[home] + [...sel].reduce((a, k) => a + VOL[k], 0), pct = Math.min(100, Math.round(v / 52 * 100));
+  const truckName = v < 20 ? 'Luton van' : v < 36 ? '7.5t truck' : '18t truck', crew = v < 16 ? 2 : v < 32 ? 3 : 4, hrs = Math.ceil(2 + v / 7), price = Math.round((crew * 34 * hrs + (v < 20 ? 140 : v < 36 ? 220 : 320) + (sel.has('piano') ? 180 : 0)) / 10) * 10;
+  $('o1').textContent = truckName; $('o2').textContent = crew + ' movers'; $('o3').textContent = hrs + ' hours'; $('price').textContent = '£' + price.toLocaleString('en-GB'); $('pct').textContent = pct + '%'; $('bar').style.width = pct + '%';
+  layout(home, [...sel]);
+}
+$('home').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; home = +b.dataset.h; $('home').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); quote(); });
+$('items').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.i; sel.has(k) ? sel.delete(k) : sel.add(k); b.setAttribute('aria-pressed', sel.has(k)); quote(); });
+$('book').onclick = () => $('dlg').showModal(); $('x').onclick = () => $('dlg').close(); $('send').onclick = () => $('ok').hidden = false;
+quote();
+let mx = 0; addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mx = e.clientX / innerWidth - .5; });
+const R = realism(r, scene, cam, { sky: 'kloofendal_48d_partly_cloudy_puresky', env: .7, aoRadius: .5 });
+function size() { r.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 2)); r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; }
+addEventListener('resize', size); size();
+const ease = t => 1 - (1 - t) ** 3, born = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame); if (document.hidden) return; const el = (now - dropT0) / 1000;
+  for (const p of pieces) { const t = still ? 1 : T.MathUtils.clamp((el - p.delay) / .8, 0, 1), e = ease(t), g = p.obj.userData.goal; p.obj.position.set(g.x - 6 * (1 - e), g.y + Math.sin(e * Math.PI) * 1.2 + (1 - e) * 2.5, g.z); }
+  const base = pieces.length * .18 + .3;
+  for (let i = 0; i < boxPool.count; i++) { const g = boxTargets[i], t = still ? 1 : T.MathUtils.clamp((el - base - i * .045) / .5, 0, 1), e = ease(t); dummy.position.set(g.x - 5 * (1 - e), g.y + (1 - e) * 3 + Math.sin(e * Math.PI) * .6, g.z); dummy.rotation.set(0, (1 - e) * 1.2, 0); dummy.scale.setScalar(t > 0 ? 1 : 0); dummy.updateMatrix(); boxPool.setMatrixAt(i, dummy.matrix); }
+  boxPool.instanceMatrix.needsUpdate = true;
+  const intro = still ? 1 : Math.min(1, (now - born) / 2400), io = ease(intro), Pt = portrait();
+  const dist = (Pt ? 36 : 23) * (1 + (1 - io) * .4), ang = -.55 + mx * .12 - (1 - io) * .5;
+  cam.position.set(Math.sin(ang) * dist, (Pt ? 17 : 11) + (1 - io) * 4, Math.cos(ang) * dist); cam.lookAt(0, 2.4, -1);
+  if (!Pt) cam.setViewOffset(innerWidth, innerHeight, innerWidth * .09, -innerHeight * .13, innerWidth, innerHeight); else cam.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .2, innerWidth, innerHeight);
+  cam.updateProjectionMatrix(); R.render();
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>

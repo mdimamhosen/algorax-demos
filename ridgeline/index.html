@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ridgeline Roofing · Show us where the roof hurts</title>
+<meta name="description" content="A roofing contractor site in 3D: pick the problem, fly to that part of the roof in the rain, and see the likely repair, time and price range before booking a free inspection. A fictional demo by AlgoraX.">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#3b4650">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23232b33'/%3E%3Cpath d='M8 38L32 16l24 22' fill='none' stroke='%23ff7a2f' stroke-width='7' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--slate:#232b33;--rain:#3b4650;--orange:#ff7a2f;--paper:#f3f1ec;--ink:#1d2329;--ink-2:#56606a;--pad:clamp(16px,2.6vw,40px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;font:400 16px/1.5 'Public Sans',system-ui,sans-serif;color:#fff;background:var(--rain)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+header{position:fixed;inset:0 0 auto;z-index:2;padding:var(--pad);display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.brand{font:800 30px/1 'Big Shoulders Display',sans-serif;letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.brand svg{width:34px;height:24px}
+.algo{font-size:12.5px;color:#c9d1d8;text-align:right}.algo a{color:inherit}
+.algo b{display:block;color:#fff;font-size:15px;font-weight:600}
+.title{position:fixed;z-index:2;left:var(--pad);bottom:var(--pad);max-width:min(560px,46vw);pointer-events:none}
+h1{font:800 clamp(56px,6.4vw,104px)/.86 'Big Shoulders Display',sans-serif;text-transform:none;text-wrap:balance;text-shadow:0 4px 40px #0006}
+.title p{margin-top:14px;max-width:42ch;font-size:17px;color:#e6ebef;text-shadow:0 1px 14px #0008}
+.card{position:fixed;z-index:2;right:var(--pad);top:50%;transform:translateY(-50%);width:min(390px,100vw - 2*var(--pad));background:var(--paper);color:var(--ink);border-radius:6px;padding:20px;box-shadow:0 40px 80px -30px #000c;display:flex;flex-direction:column;gap:14px;border-top:6px solid var(--orange)}
+.card h2{font:800 15px/1 'Public Sans';color:var(--ink-2)}
+.probs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.probs button{font:600 14px 'Public Sans';text-align:left;border:1.5px solid #1d232922;background:#fff;border-radius:4px;min-height:48px;padding:8px 12px;cursor:pointer;color:var(--ink);transition:border-color .2s,background .2s}
+.probs button:hover{border-color:var(--ink)}
+.probs button[aria-pressed=true]{background:var(--slate);border-color:var(--slate);color:#fff}
+.res{background:#fff;border-radius:4px;padding:14px 16px;border:1px solid #1d232914}
+.res h3{font:800 34px/.95 'Big Shoulders Display'}
+.res p{margin-top:6px;color:var(--ink-2);font-size:14.5px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.nums div{border-left:3px solid var(--orange);padding-left:9px}
+.nums b{display:block;font:800 24px/1 'Big Shoulders Display';font-variant-numeric:tabular-nums}.nums small{font-size:12px;color:var(--ink-2)}
+.cta{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border:0;border-radius:4px;background:var(--orange);color:#1b1206;font:700 15px 'Public Sans';cursor:pointer}
+.note{font-size:12.5px;color:var(--ink-2);max-width:20ch}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+dialog{border:0;border-radius:6px;padding:24px;max-width:min(460px,94vw);color:var(--ink);border-top:6px solid var(--orange)}
+dialog::backdrop{background:#10151acc;backdrop-filter:blur(6px)}
+dialog h2{font:800 40px/.9 'Big Shoulders Display'}dialog p{margin-top:10px;color:var(--ink-2)}
+dialog input{width:100%;margin-top:10px;border:1.5px solid #1d232933;border-radius:4px;min-height:48px;padding:0 14px;font:inherit}
+.row{display:flex;gap:10px;margin-top:14px;justify-content:flex-end}.ghost{background:none;border:0;font:600 15px 'Public Sans';min-height:48px;padding:0 12px;cursor:pointer;color:var(--ink-2)}
+.ok{margin-top:12px;font-weight:600;color:#2e7a4d}
+@media(max-width:860px){.card{top:auto;bottom:max(12px,env(safe-area-inset-bottom));transform:none;right:12px;left:12px;width:auto;padding:14px;gap:10px}
+ .title{top:74px;bottom:auto;max-width:none;right:var(--pad)}h1{font-size:50px}.title p{display:none}.algo{display:none}.res h3{font-size:26px}.res p{font-size:13.5px}.probs button{min-height:44px;font-size:13.5px;padding:6px 10px}.nums b{font-size:20px}.res p,.note{display:none}.res{padding:10px 12px}.nums{margin-top:6px}.card h2{display:none}.cta .btn{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="3D house in the rain with the chosen part of the roof highlighted"></canvas>
+<header><div class="brand"><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M3 20L17 6l14 14" fill="none" stroke="#ff7a2f" stroke-width="5" stroke-linejoin="round"/></svg>Ridgeline Roofing</div><div class="algo"><b>(555) 014-2290</b>Fictional contractor · demo by <a href="https://algorax.onrender.com" target="_blank" rel="noopener">AlgoraX</a></div></header>
+<div class="title"><h1>Show us where the roof hurts.</h1><p>Pick what you are seeing. We fly to that part of the roof and tell you the likely fix, how long it takes and what it usually costs, before anyone climbs a ladder.</p></div>
+<aside class="card" aria-label="Your roof problem">
+  <h2 id="ph">What are you seeing?</h2>
+  <div class="probs" role="group" aria-labelledby="ph" id="probs">
+    <button data-k="leak" aria-pressed="true">Water stain inside</button>
+    <button data-k="shingle" aria-pressed="false">Missing shingles</button>
+    <button data-k="hail" aria-pressed="false">After a hail storm</button>
+    <button data-k="gutter" aria-pressed="false">Gutters overflowing</button>
+    <button data-k="flash" aria-pressed="false">Leak by the chimney</button>
+    <button data-k="old" aria-pressed="false">Roof is 20+ years old</button>
+  </div>
+  <div class="res" aria-live="polite"><h3 id="rT">Find the leak first</h3><p id="rB"></p>
+    <div class="nums"><div><b id="n1"></b><small>to fix</small></div><div><b id="n2"></b><small>usual cost</small></div><div><b id="n3"></b><small>warranty</small></div></div></div>
+  <div class="cta"><span class="note">Example prices for a mid-size home.</span><button class="btn" id="book">Book a free inspection</button></div>
+</aside>
+<dialog id="dlg"><h2>Free roof inspection</h2><p>A roofer checks the whole roof, takes photos of anything wrong and sends you a written quote the same day. If it is storm damage, the photos go with your insurance claim.</p><input aria-label="Address" placeholder="Street address"><input aria-label="Phone" type="tel" placeholder="Phone"><p class="ok" id="ok" hidden>Booked. We will text you a time window.</p><div class="row"><button class="ghost" id="x">Close</button><button class="btn" id="send">Book inspection</button></div></dialog>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three'; import { realism } from '../real.js'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion:reduce)').matches, portrait = () => innerWidth / innerHeight < .9;
+const P = {
+  leak:   { t: 'Find the leak first', b: 'Water rarely comes in where the stain is. We trace it from the attic, then replace the damaged decking and shingles above it.', n: ['1 day', '$450–1,200', '5 years'], at: [-1.5, 6.4, 1.6] },
+  shingle:{ t: 'Replace missing shingles', b: 'Wind lifts the tabs and they tear off. We match colour and profile, re-seal the row and check the rest of that slope.', n: ['2–4 hours', '$250–700', '5 years'], at: [3, 6.2, 2.2] },
+  hail:   { t: 'Document hail damage', b: 'Hail bruises shingles and knocks off the granules. We mark every hit, photograph it and meet your adjuster on the roof.', n: ['Same week', 'Often insured', 'Full roof'], at: [0, 6.8, 2.4] },
+  gutter: { t: 'Clear and re-pitch gutters', b: 'Blocked or sagging gutters push water under the roof edge. We clear them, re-hang them on the right slope and add guards.', n: ['Half a day', '$300–900', '3 years'], at: [0, 4.2, 4.4] },
+  flash:  { t: 'Re-flash the chimney', b: 'Most chimney leaks come from tired metal flashing, not the bricks. We cut in new step and counter flashing.', n: ['1 day', '$500–1,500', '10 years'], at: [2.6, 8, -.8] },
+  old:    { t: 'Plan a replacement', b: 'Asphalt shingles last about 20 to 25 years. We strip to the deck, fix rot, add underlayment and lay a new roof.', n: ['2–3 days', '$9k–16k', '25 years'], at: [0, 7, 0] },
+};
+const r = new T.WebGLRenderer({ canvas: $('c'), antialias: true }); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = .95; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .3, 300);
+scene.background = new T.Color(0x3b4650); scene.fog = new T.Fog(0x3b4650, 30, 90);
+scene.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .4;
+scene.add(new T.HemisphereLight(0xaab8c6, 0x2a2f28, 1.1));
+const key = new T.DirectionalLight(0xdfe8f0, 1.6); key.position.set(-14, 22, 18); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14 }); key.shadow.bias = -.0005; scene.add(key);
+function tex(w, h, draw, rep) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...rep); } return t; }
+const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7);
+const shingles = tex(512, 512, (g, w, h) => { g.fillStyle = '#2b3035'; g.fillRect(0, 0, w, h); const rh = 32; for (let y = 0; y < h / rh; y++) for (let x = -1; x < w / 48 + 1; x++) { const l = 14 + rnd() * 10; g.fillStyle = `hsl(210,6%,${l}%)`; g.fillRect(x * 48 + (y % 2) * 24, y * rh, 46, rh - 3); for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(255,255,255,${rnd() * .05})`; g.fillRect(x * 48 + (y % 2) * 24 + rnd() * 46, y * rh + rnd() * rh, 1.5, 1.5); } } }, [3, 2]);
+const siding = tex(256, 256, (g, w, h) => { g.fillStyle = '#d9d4c8'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16) { g.fillStyle = '#b9b3a6'; g.fillRect(0, y + 14, w, 2); g.fillStyle = '#e6e1d6'; g.fillRect(0, y, w, 3); } }, [3, 2]);
+const lawn = tex(512, 512, (g, w, h) => { g.fillStyle = '#4b5a3c'; g.fillRect(0, 0, w, h); for (let i = 0; i < 8000; i++) { g.fillStyle = `hsl(${85 + rnd() * 15},${18 + rnd() * 15}%,${22 + rnd() * 12}%)`; g.fillRect(rnd() * w, rnd() * h, 2, 3); } }, [10, 10]);
+const brick = tex(256, 256, (g, w, h) => { g.fillStyle = '#5b3b33'; g.fillRect(0, 0, w, h); for (let y = 0; y < 16; y++) for (let x = 0; x < 6; x++) { g.fillStyle = `hsl(10,${30 + rnd() * 15}%,${26 + rnd() * 10}%)`; g.fillRect(x * 44 + (y % 2) * 22, y * 16, 42, 14); } }, [1, 2]);
+const M = { roof: new T.MeshStandardMaterial({ map: shingles, roughness: .8, metalness: .05 }), wall: new T.MeshStandardMaterial({ map: siding, roughness: .9 }), lawn: new T.MeshStandardMaterial({ map: lawn, roughness: 1 }),
+  trim: new T.MeshStandardMaterial({ color: 0xf2efe8, roughness: .6 }), glass: new T.MeshPhysicalMaterial({ color: 0x223040, roughness: .05, metalness: .3, clearcoat: 1, emissive: 0xffb35c, emissiveIntensity: .35 }),
+  door: new T.MeshStandardMaterial({ color: 0x8a2f22, roughness: .5 }), brick: new T.MeshStandardMaterial({ map: brick, roughness: .95 }), metal: new T.MeshStandardMaterial({ color: 0xb8bfc6, metalness: .9, roughness: .3 }),
+  drive: new T.MeshStandardMaterial({ color: 0x2c3034, roughness: .35, metalness: .1 }), leaf: new T.MeshStandardMaterial({ color: 0x33452c, roughness: .9 }), bark: new T.MeshStandardMaterial({ color: 0x3d3027, roughness: 1 }) };
+const add = (p, geo, mat, x, y, z, o = {}) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = o.cast ?? true; m.receiveShadow = true; if (o.r) m.rotation.set(...o.r); p.add(m); return m; };
+add(scene, new T.CircleGeometry(70, 64).rotateX(-Math.PI / 2), M.lawn, 0, 0, 0, { cast: false });
+const W = 11, D = 7.5, H = 4.4, pitch = .58, rise = Math.tan(pitch) * D / 2, slope = (D / 2 + .6) / Math.cos(pitch);
+const house = new T.Group(); scene.add(house);
+add(house, new T.BoxGeometry(W, H, D), M.wall, 0, H / 2, 0);
+const gs = new T.Shape([new T.Vector2(-D / 2, 0), new T.Vector2(D / 2, 0), new T.Vector2(0, rise)]); const gg = new T.ExtrudeGeometry(gs, { depth: W, bevelEnabled: false }); gg.rotateY(Math.PI / 2); gg.translate(-W / 2, H, 0); add(house, gg, M.wall, 0, 0, 0);
+const slopes = []; for (const s of [1, -1]) slopes.push(add(house, new T.BoxGeometry(W + 1, .16, slope), M.roof, 0, H + rise / 2 - .05, s * (D / 4 + .15), { r: [s * pitch, 0, 0] }));
+add(house, new T.BoxGeometry(W + 1.05, .22, .32), M.roof, 0, H + rise + .02, 0);
+const chim = add(house, new T.BoxGeometry(1, 3, 1), M.brick, 2.6, H + rise + .2, -.9); add(house, new T.BoxGeometry(1.2, .14, 1.2), M.trim, 2.6, H + rise + 1.75, -.9);
+add(house, new T.BoxGeometry(1.3, 2.4, .12), M.door, -.2, 1.2, D / 2 + .03);
+for (const [x, y] of [[-3.4, 1.6], [3.2, 1.6], [-3.4, 3.4], [0, 3.4], [3.2, 3.4]]) { add(house, new T.BoxGeometry(1.7, 1.25, .1), M.trim, x, y, D / 2 + .02); add(house, new T.BoxGeometry(1.45, 1, .12), M.glass, x, y, D / 2 + .03, { cast: false }); }
+/* gutter along the front eave, downpipe at the corner */
+const eaveZ = D / 2 + .55, eaveY = H - .18;
+const gutter = add(house, new T.CylinderGeometry(.14, .14, W + 1, 12, 1, true, 0, Math.PI).rotateZ(Math.PI / 2).rotateX(Math.PI), M.metal, 0, eaveY, eaveZ);
+add(house, new T.CylinderGeometry(.08, .08, eaveY, 8), M.metal, W / 2 + .4, eaveY / 2, eaveZ);
+add(scene, new T.BoxGeometry(3.4, .04, 9), M.drive, -.2, .02, D / 2 + 4.5, { cast: false });
+function tree(x, z, s) { const g = new T.Group(); g.position.set(x, 0, z); g.scale.setScalar(s); add(g, new T.CylinderGeometry(.16, .24, 2.4, 8), M.bark, 0, 1.2, 0); for (let i = 0; i < 4; i++) add(g, new T.IcosahedronGeometry(1.3 - i * .14, 1), M.leaf, (rnd() - .5) * 1.1, 2.6 + i * .55, (rnd() - .5) * 1.1); scene.add(g); }
+tree(-10, -3, 1.4); tree(10.5, -5, 1.6); tree(-9, 6, 1.1); tree(13, 4, 1.2); tree(-15, -9, 1.8); tree(4, -12, 1.5);
+/* highlight: a glowing ring that sits on the problem area, plus hail marks */
+const ringMat = new T.MeshBasicMaterial({ color: 0xff7a2f, transparent: true, opacity: .9, depthTest: false });
+const ring = new T.Mesh(new T.RingGeometry(.75, .9, 48), ringMat); ring.renderOrder = 5; scene.add(ring);
+const pulse = new T.Mesh(new T.RingGeometry(.9, 1, 48), ringMat.clone()); pulse.renderOrder = 5; scene.add(pulse);
+const hits = new T.InstancedMesh(new T.CircleGeometry(.09, 10), new T.MeshBasicMaterial({ color: 0xff9a5c, transparent: true, opacity: .95 }), 60); hits.renderOrder = 4;
+{ const d = new T.Object3D(); for (let i = 0; i < 60; i++) { const u = (rnd() - .5) * (W - .6), v = (rnd() - .5) * (slope - .6); d.position.set(u, .1, v); d.rotation.set(-Math.PI / 2, 0, 0); d.updateMatrix(); hits.setMatrixAt(i, d.matrix); } }
+slopes[0].add(hits); hits.visible = false;
+/* missing shingle gap */
+const gap = add(slopes[0], new T.BoxGeometry(1.1, .05, .5), new T.MeshStandardMaterial({ color: 0x6b5034, roughness: 1 }), 3, .09, -.4, { cast: false }); gap.visible = false;
+/* rain: one LineSegments, moved in the shader-free way (positions updated per frame, capped count) */
+const RN = innerWidth < 700 ? 1400 : 2600, rp = new Float32Array(RN * 6), rv = new Float32Array(RN);
+for (let i = 0; i < RN; i++) { const x = (rnd() - .5) * 50, y = rnd() * 30, z = (rnd() - .5) * 50; rp.set([x, y, z, x - .05, y - .7, z], i * 6); rv[i] = 18 + rnd() * 10; }
+const rg = new T.BufferGeometry(); rg.setAttribute('position', new T.BufferAttribute(rp, 3));
+const rain = new T.LineSegments(rg, new T.LineBasicMaterial({ color: 0xc6d3df, transparent: true, opacity: .35 })); rain.frustumCulled = false; scene.add(rain);
+
+/* state */
+let cur = 'leak', look = new T.Vector3(...P.leak.at), lookGoal = look.clone(), orbit = .55, orbitGoal = .55;
+const ORB = { leak: .35, shingle: .85, hail: .55, gutter: .6, flash: -.35, old: .5 };
+function pick(k) {
+  cur = k; const p = P[k]; $('rT').textContent = p.t; $('rB').textContent = p.b; ['n1', 'n2', 'n3'].forEach((id, i) => $(id).textContent = p.n[i]);
+  $('probs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  lookGoal.set(...p.at); orbitGoal = ORB[k]; hits.visible = k === 'hail'; gap.visible = k === 'shingle';
+  /* ring placement: on the roof plane for roof problems, facing camera for gutter/chimney */
+  const s0 = slopes[0]; ring.visible = pulse.visible = k !== 'old' && k !== 'hail';
+  if (k === 'gutter') { ring.position.set(0, eaveY, eaveZ + .3); ring.rotation.set(0, 0, 0); ring.scale.setScalar(1.3); }
+  else if (k === 'flash') { ring.position.set(2.6, H + rise + .1, -.3); ring.rotation.set(-.9, 0, 0); ring.scale.setScalar(1.2); }
+  else { const lp = new T.Vector3(k === 'leak' ? -1.5 : 3, .12, k === 'leak' ? .2 : -.4); s0.updateMatrixWorld(); ring.position.copy(lp.applyMatrix4(s0.matrixWorld)); ring.rotation.set(-Math.PI / 2 + pitch, 0, 0); ring.scale.setScalar(1); }
+  pulse.position.copy(ring.position); pulse.rotation.copy(ring.rotation); pulse.scale.copy(ring.scale);
+  M.roof.emissive.setHex(k === 'old' ? 0x3a1a08 : 0); M.roof.emissiveIntensity = k === 'old' ? .6 : 0;
+}
+$('probs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b.dataset.k); });
+$('book').onclick = () => $('dlg').showModal(); $('x').onclick = () => $('dlg').close(); $('send').onclick = () => $('ok').hidden = false;
+pick('leak');
+let mx = 0; addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mx = e.clientX / innerWidth - .5; });
+const R = realism(r, scene, cam, { sky: 'overcast_soil_puresky', env: .55, aoRadius: .8 });
+function size() { r.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 700 ? 1.5 : 2)); r.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; }
+addEventListener('resize', size); size();
+let last = performance.now(), born = last, flash = 0, nextFlash = born + 6000;
+function frame(now) {
+  requestAnimationFrame(frame); if (document.hidden) return; const dt = Math.min(.05, (now - last) / 1000); last = now; const t = now / 1000;
+  const k = still ? 1 : 1 - Math.exp(-dt * 2.6); look.lerp(lookGoal, k); orbit += (orbitGoal - orbit) * k;
+  if (!still) { for (let i = 0; i < RN; i++) { const o = i * 6; rp[o + 1] -= rv[i] * dt; rp[o + 4] -= rv[i] * dt; if (rp[o + 4] < 0) { rp[o + 1] += 30; rp[o + 4] += 30; } } rg.attributes.position.needsUpdate = true; }
+  /* distant lightning: brief sky flash every so often */
+  if (!still && now > nextFlash) { flash = 1; nextFlash = now + 7000 + Math.random() * 9000; }
+  flash = Math.max(0, flash - dt * 3.5); const f = flash > .6 || (flash > .2 && flash < .35) ? flash : flash * .3;
+  scene.background.setRGB(.23 + f * .35, .27 + f * .35, .31 + f * .38); scene.fog.color.copy(scene.background);
+  const pl = 1 + (Math.sin(t * 3) * .5 + .5) * .5; pulse.scale.setScalar(ring.scale.x * pl); pulse.material.opacity = .9 * (1.5 - pl) * 2;
+  const intro = still ? 1 : Math.min(1, (now - born) / 2600), io = 1 - (1 - intro) ** 3;
+  const Pt = portrait(), dist = (Pt ? 36 : 27) * (1 + (1 - io) * .5), ang = orbit + mx * .14 + (1 - io) * .7;
+  cam.position.set(look.x + Math.sin(ang) * dist, look.y + (Pt ? 11 : 7.5) + (1 - io) * 6, look.z + Math.cos(ang) * dist); cam.lookAt(look);
+  if (!Pt) cam.setViewOffset(innerWidth, innerHeight, -innerWidth * .03, innerHeight * .1, innerWidth, innerHeight); else cam.setViewOffset(innerWidth, innerHeight, 0, innerHeight * .26, innerWidth, innerHeight);
+  cam.updateProjectionMatrix(); R.render();
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>
